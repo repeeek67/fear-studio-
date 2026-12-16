@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Fear Studio",
+  "version": "2.5.0",
+  "description": "Темы оформления и инструменты модератора для fearproject.ru: 38 тем (включая анимированные), репорты, чат, правила 2.1–2.4, 2.14 и 2.16 с цитатами нарушений, report spam, полная сводка с фильтром по банам альтов, кэш проверок 10 минут, альт-аккаунты и должности игроков.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://fearproject.ru/*", "https://api.fearproject.ru/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://fearproject.ru/*"],
+      "js": ["msk-time.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://fearproject.ru/*"],
+      "js": ["themes.js", "remote-config.js", "helpers.js", "content.js", "site-theme.js", "snow.js", "sparkles.js", "tickets.js", "feartools-content.js", "reports.js"],
+      "css": ["content.css", "visual-effects.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png", "icons/cornflower.png"],
+      "matches": ["https://fearproject.ru/*"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Fear Studio",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

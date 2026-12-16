@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "ruleWindowHours": 72,
+  "reportSpamThreshold": 3,
+  "disabledRules": [],
+  "extraPatterns": {
+    "2.1": [],
+    "2.2": [],
+    "2.3": [],
+    "2.4": [],
+    "2.14": [],
+    "2.16": []
+  }
+}

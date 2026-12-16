@@ -1,0 +1,1701 @@
+/* ---- Fear Studio: ГђВєГђВЅГђВѕГђВїГђВєГђВё Г‘в‚¬Г‘ВЏГђВґГђВѕГђВј Г‘ВЃ ГђВЅГђВёГђВєГђВѕГђВј ---- */
+
+/* ---- Fear Studio: ГђВјГђВѕГђВґГђВ°ГђВ»ГђВєГђВ° ГђВЅГђВ°ГђВєГђВ°ГђВ·ГђВ°ГђВЅГђВёГ‘ВЏ ---- */
+
+.fear-cz-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 12px 24px;
+  overflow-y: auto;
+  background: rgba(5, 5, 10, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.fear-cz-overlay .modal-all {
+  position: relative;
+  max-width: calc(100vw - 24px);
+}
+
+.fear-cz-overlay .profile-box-content-input input {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.fear-cz-overlay .profile-box-content-input input:hover {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.fear-cz-overlay .profile-box-content-input input:focus {
+  outline: none;
+  border-color: #4D70EF;
+}
+
+.fear-cz-overlay .profile-box-content-fast-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-radius: 10px;
+}
+
+.fear-cz-overlay .profile-box-content-fast-btn:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.fear-cz-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff12;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fear-cz-close:hover {
+  background: #ffffff1a;
+}
+
+.fear-cz-status {
+  min-height: 20px;
+  font-family: Onest, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 150%;
+}
+
+.fear-cz-status--ok {
+  color: #48E835;
+}
+
+.fear-cz-status--error {
+  color: #ff4757;
+}
+
+/* ---- Fear Studio: Р°РєС‚РёРІРЅС‹Рµ Р±Р°РЅ/РјСѓС‚ СЂСЏРґРѕРј СЃ РЅРёРєРѕРј ---- */
+
+.fear-cz-punish {
+  display: block;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.profile-badges.fear-cz-punish-row {
+  display: block !important;
+  width: 100%;
+  margin: 8px 0 7px;
+}
+
+.fear-cz-punish:empty {
+  display: none;
+}
+
+.fear-cz-punish-row:empty {
+  display: none;
+}
+
+.fear-cz-punish-row:has(.fear-cz-punish:empty) {
+  display: none !important;
+}
+
+.fear-cz-punish-badge {
+  display: block;
+  align-items: flex-start;
+  flex-direction: column;
+  width: min(100%, 315px);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #5b1b1d;
+  border-left: 2px solid #e44b52;
+  border-radius: 5px;
+  font-family: Onest, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  background: #170708 !important;
+  cursor: default;
+  user-select: none;
+  box-shadow: none;
+}
+
+.fear-cz-punish-badge-title {
+  display: block;
+  line-height: 1.3;
+}
+
+.fear-cz-punish-badge-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #ff7777;
+  opacity: 1;
+}
+
+.profile-ident {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  color: #ffffff !important;
+}
+
+/* РџСЂРѕС„РёР»СЊ РЅРµ РґРѕР»Р¶РµРЅ СЂРёСЃРѕРІР°С‚СЊ РѕС‚РґРµР»СЊРЅСѓСЋ С‚С‘РјРЅСѓСЋ РїР»Р°С€РєСѓ РїРѕРІРµСЂС… РѕР±С‰РµРіРѕ С„РѕРЅР°. */
+.profile-banner,
+.profile-banner::after {
+  display: none !important;
+}
+
+.profile-user {
+  align-items: flex-start !important;
+}
+
+.profile-user.fear-has-punishment .profile-avatar {
+  margin-top: 92px !important;
+  transform: none !important;
+}
+
+.profile-nameblock {
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+
+.profile-nameblock > .profile-badges.fear-cz-punish-row {
+  order: 2;
+}
+
+.profile-nameblock > .profile-namerow {
+  order: 3;
+}
+
+.profile-nameblock > #fear-extension-buttons {
+  order: 3;
+}
+
+.profile-nameblock > .profile-activity,
+.profile-nameblock > .profile-status {
+  order: 4;
+}
+
+.profile-badges {
+  gap: 5px !important;
+}
+
+.profile-name {
+  color: #ffffff !important;
+  font-weight: inherit !important;
+  letter-spacing: -0.03em;
+}
+
+.profile-activity--online {
+  color: #42e84a !important;
+}
+
+/* ---- ГђЕёГђВѕГђВёГ‘ВЃГђВє ГђВїГђВѕ ГђВїГ‘в‚¬ГђВ°ГђВІГђВёГђВ»ГђВ°ГђВј ---- */
+
+.fear-cz-rules-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 20px;
+}
+
+.fear-cz-rules-search input {
+  width: 100%;
+  height: 47px;
+  padding: 0 16px;
+  background: var(--fp-bg, #0F0E19);
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1));
+  border-radius: 12px;
+  color: var(--fp-text, #fff);
+  font-family: Onest, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.fear-cz-rules-search input:focus {
+  border-color: var(--fp-accent, #4D70EF);
+}
+
+.fear-cz-rules-search input::placeholder {
+  color: var(--fp-text2, #A5ACC7);
+}
+
+.fear-cz-rules-counter {
+  min-height: 16px;
+  font-family: Onest, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--fp-text2, #A5ACC7);
+}
+
+/* ---- FEAR Styler: privilege crown ---- */
+.fear-cz-crown {
+  display: inline-block;
+  width: 24px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: #888888;
+  -webkit-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAApCAYAAACFki9MAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFISURBVGhD7c/RboMwDAXQ/v9Pbyo6Q4pIwAlhU9ydt8a+pvf174994edn0X3j6XPoXTD6DDofGOema5WVvPQ8ZfX3+f6jf8AnLll/RPP+9mU8TeV0iMhUTm88lcx2nqdwsovoFE7uPJfMCka3OddN/BanCkZH5gWjYc4McWKYMwfGR+ZVVrqI3uJUN/EqK0fmTdbCxG5zLkSkyVqdnVNWL1mfwslL1k9ZrbMTIlJlZSqnm6xdsl5nJ0zswHg65wtGYWJt9sLEdp4f4RM7z11E2+x1EX20/A+feqb8m92UVDxnNyUVr9lPR71r9lNRLUYmFdViZFJRLUYmFdXi5NJQK04uDbXi5FJQqY9sCir1kU1BpT6yKajUT3556vSTX5oqY9xYmipj3FiaKmPcWJoq49xZlhrj3FmSCve4tSQV7nNvOf5+w+v1DSeh+UoUBNohAAAAAElFTkSuQmCC") center/contain no-repeat;
+  mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAApCAYAAACFki9MAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFISURBVGhD7c/RboMwDAXQ/v9Pbyo6Q4pIwAlhU9ydt8a+pvf174994edn0X3j6XPoXTD6DDofGOema5WVvPQ8ZfX3+f6jf8AnLll/RPP+9mU8TeV0iMhUTm88lcx2nqdwsovoFE7uPJfMCka3OddN/BanCkZH5gWjYc4McWKYMwfGR+ZVVrqI3uJUN/EqK0fmTdbCxG5zLkSkyVqdnVNWL1mfwslL1k9ZrbMTIlJlZSqnm6xdsl5nJ0zswHg65wtGYWJt9sLEdp4f4RM7z11E2+x1EX20/A+feqb8m92UVDxnNyUVr9lPR71r9lNRLUYmFdViZFJRLUYmFdXi5NJQK04uDbXi5FJQqY9sCir1kU1BpT6yKajUT3556vSTX5oqY9xYmipj3FiaKmPcWJoq49xZlhrj3FmSCve4tSQV7nNvOf5+w+v1DSeh+UoUBNohAAAAAElFTkSuQmCC") center/contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+/* ---- FEAR Styler: pink heart for special profiles ---- */
+.fear-cz-heart {
+  display: inline-block;
+  width: 26px;
+  height: 23px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: #ff69b4;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+/* ---- FEAR Styler: pig for special profile ---- */
+.fear-cz-pig {
+  display: inline-block;
+  width: 25px;
+  height: 25px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 22 L5 5 L27 14 Z' fill='%23f9a8b8'/%3E%3Cpath d='M52 22 L59 5 L37 14 Z' fill='%23f9a8b8'/%3E%3Cpath d='M13.5 19.5 L9.5 9.5 L23 15.5 Z' fill='%23ef7f92'/%3E%3Cpath d='M50.5 19.5 L54.5 9.5 L41 15.5 Z' fill='%23ef7f92'/%3E%3Crect x='8' y='12' width='48' height='45' rx='20' fill='%23ffc9d4'/%3E%3Cellipse cx='22.5' cy='33' rx='3.2' ry='4.2' fill='%234a2c33'/%3E%3Cellipse cx='41.5' cy='33' rx='3.2' ry='4.2' fill='%234a2c33'/%3E%3Ccircle cx='23.7' cy='31.4' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='42.7' cy='31.4' r='1.2' fill='%23ffffff'/%3E%3Cellipse cx='32' cy='45.5' rx='11' ry='8' fill='%23f48ba0'/%3E%3Cellipse cx='27.6' cy='45.5' rx='2.2' ry='3.3' fill='%23b95a6e'/%3E%3Cellipse cx='36.4' cy='45.5' rx='2.2' ry='3.3' fill='%23b95a6e'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+/* ---- FEAR Styler: Cristalix crystal logo for special profiles ---- */
+.fear-cz-diamond {
+  display: inline-block;
+  width: 26px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: url("data:image/png;base64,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") center/contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+/* ---- FEAR Styler: goat for special profile ---- */
+.fear-cz-goat {
+  display: inline-block;
+  width: 25px;
+  height: 25px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='25' y='51' width='5' height='9' rx='2.5' fill='%23dcdcdc'/%3E%3Crect x='34' y='51' width='5' height='9' rx='2.5' fill='%23dcdcdc'/%3E%3Cg fill='%23f4f4f4'%3E%3Ccircle cx='18' cy='40' r='8'/%3E%3Ccircle cx='24' cy='47' r='9'/%3E%3Ccircle cx='34' cy='47' r='9'/%3E%3Ccircle cx='44' cy='40' r='8'/%3E%3Ccircle cx='22' cy='34' r='8'/%3E%3Ccircle cx='40' cy='34' r='8'/%3E%3Ccircle cx='31' cy='40' r='11'/%3E%3C/g%3E%3Cellipse cx='13' cy='19' rx='7' ry='3.6' fill='%23ededed' transform='rotate(-18 13 19)'/%3E%3Cellipse cx='51' cy='19' rx='7' ry='3.6' fill='%23ededed' transform='rotate(18 51 19)'/%3E%3Ccircle cx='32' cy='18' r='11' fill='%23fafafa'/%3E%3Cpath d='M22.5 11.5 Q17.5 5.5 22.5 2.5 Q24 8 28 10 Z' fill='%23c8b89a'/%3E%3Cpath d='M41.5 11.5 Q46.5 5.5 41.5 2.5 Q40 8 36 10 Z' fill='%23c8b89a'/%3E%3Cpath d='M28.5 9.5 L30 4.5 L31.6 8 L32 4.5 L32.4 8 L34 4.5 L35.5 9.5 Z' fill='%23ffd54a'/%3E%3Ccircle cx='32' cy='6' r='0.9' fill='%23ff8a80'/%3E%3Ccircle cx='28' cy='17.5' r='1.6' fill='%233a3a3a'/%3E%3Ccircle cx='36' cy='17.5' r='1.6' fill='%233a3a3a'/%3E%3Cpath d='M30.5 21.5 Q32 23 33.5 21.5' stroke='%23c9c9c9' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+/* ---- FEAR Styler: C++ logo for special profile ---- */
+.fear-cz-cpp {
+  display: inline-block;
+  width: 23px;
+  height: 23px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M62 32 L47 6 L17 6 L2 32 L17 58 L47 58 Z' fill='%23004482'/%3E%3Cpath d='M2 32 L17 6 L47 6 L62 32 Z' fill='%2300599c'/%3E%3Cpath d='M33.6 24 A12.5 12.5 0 1 0 33.6 40' fill='none' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M42.5 27.5 L42.5 36.5 M38.5 32 L46.5 32' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M51.5 27.5 L51.5 36.5 M47.5 32 L55.5 32' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* ---- FEAR Styler: cornflower for profile 76561197741080676 ---- */
+.fear-cz-cornflower {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: url("data:image/png;base64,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") center/contain no-repeat;
+  filter: drop-shadow(0 1px 4px rgba(77, 112, 239, 0.45));
+}
+
+/* ---- FEAR Styler: shield helper button ---- */
+.fear-cz-shield {
+  position: fixed;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 2147482990;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fear-cz-shield--hidden {
+  opacity: 0;
+  transform: translateX(28px);
+  pointer-events: none;
+}
+
+.fear-cz-shield-label {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: var(--fp-surface, #1B1A25);
+  color: var(--fp-text, #ffffff);
+  font-family: Onest, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.fear-cz-shield-label:hover {
+  background: var(--fp-surface2, #28263C);
+}
+
+.fear-cz-shield-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 16px;
+  background: var(--fp-surface, #1B1A25);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.fear-cz-shield-btn:hover {
+  transform: translateY(-2px);
+  background: var(--fp-surface2, #28263C);
+}
+
+.fear-cz-shield-btn:active {
+  transform: translateY(0);
+}
+
+.fear-cz-shield-popup {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 210px;
+  background: rgba(15, 14, 25, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.95);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0.24s;
+}
+
+.fear-cz-shield-popup.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.fear-cz-shield-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-family: Onest, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.12s ease, opacity 0.2s ease, transform 0.2s ease;
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.fear-cz-shield-popup.open .fear-cz-shield-link {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fear-cz-shield-popup.open .fear-cz-shield-link:nth-child(1) {
+  transition-delay: 0.04s;
+}
+
+.fear-cz-shield-popup.open .fear-cz-shield-link:nth-child(2) {
+  transition-delay: 0.1s;
+}
+
+.fear-cz-shield-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fear-cz-shield-link .arrow {
+  margin-left: auto;
+  opacity: 0.55;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   Profile Action Buttons & History Modal (Theme Adapted)
+   ========================================================================== */
+
+.fear-extension-buttons-container {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 10px !important;
+  vertical-align: middle;
+}
+
+.fear-profile-nav-item {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 58%, transparent) !important;
+  border: 1px solid var(--fp-border, color-mix(in srgb, #ffffff 14%, transparent)) !important;
+  border-radius: 10px;
+  color: var(--fp-text, #ffffff) !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  user-select: none;
+  white-space: nowrap;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+}
+
+.fear-profile-nav-item:hover {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 85%, transparent) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  color: #fff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fp-accent, #4D70EF) 30%, transparent) !important;
+}
+
+.fear-profile-nav-item svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.fear-profile-nav-item svg path[stroke] {
+  stroke: currentColor !important;
+}
+
+.fear-profile-nav-item svg path[fill] {
+  fill: currentColor !important;
+}
+
+.fear-profile-nav-item.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Modal Overlay */
+#fear-history-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#fear-history-overlay.open {
+  opacity: 1;
+}
+
+.fear-history-modal {
+  position: relative;
+  width: min(1440px, 95vw);
+  height: 88vh;
+  max-height: 88vh;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fp-bg, #0F1220) 92%, #000) 0%, color-mix(in srgb, var(--fp-surface, #1B1A25) 92%, #000) 50%, color-mix(in srgb, var(--fp-bg, #0F1220) 92%, #000) 100%) !important;
+  border: 1px solid var(--fp-border, color-mix(in srgb, #ffffff 14%, transparent)) !important;
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7), 0 0 40px color-mix(in srgb, var(--fp-accent, #4D70EF) 18%, transparent) !important;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.96);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out;
+  user-select: none;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+}
+
+#fear-history-overlay.open .fear-history-modal {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.fear-history-modal input {
+  user-select: text;
+}
+
+/* Modal Header with glowing bottom line */
+.fear-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fear-history-header::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 440px;
+  max-width: 80%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--fp-accent, #4D70EF), transparent) !important;
+  border-radius: 1px;
+}
+
+.fear-history-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--fp-text, #ffffff) !important;
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+
+.fear-history-close {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  cursor: pointer;
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fear-history-close:hover {
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 25%, transparent) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  color: var(--fp-text, #ffffff) !important;
+  transform: scale(1.05);
+}
+
+/* Search bar + Segment picker */
+.fear-history-search-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.fear-history-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 50%, transparent) !important;
+  color: var(--fp-text, #ffffff) !important;
+  border: 1px solid var(--fp-border, color-mix(in srgb, #ffffff 14%, transparent)) !important;
+  border-radius: 10px;
+  padding: 10px 14px;
+  transition: all 0.2s ease;
+}
+
+.fear-history-search-box:focus-within {
+  border-color: var(--fp-accent, #4D70EF) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--fp-accent, #4D70EF) 25%, transparent) !important;
+}
+
+.fear-history-search-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--fp-text, #ffffff) !important;
+  font-size: 14px;
+}
+
+.fear-history-search-box input::placeholder {
+  color: var(--fp-text2, #A5ACC7) !important;
+}
+
+.fear-history-search-box svg path {
+  fill: var(--fp-text2, #A5ACC7) !important;
+}
+
+.fear-type-segments {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.fear-type-segment {
+  cursor: pointer;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 10px;
+  padding: 9px 18px;
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 45%, transparent) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  min-width: 70px;
+  text-align: center;
+}
+
+.fear-type-segment:hover {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 75%, transparent) !important;
+  border-color: var(--fp-border, rgba(255, 255, 255, 0.2)) !important;
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.fear-type-segment.picked {
+  background: var(--fp-accent, #4D70EF) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--fp-accent, #4D70EF) 40%, transparent) !important;
+}
+
+/* Period Controls + Summary */
+.fear-history-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.fear-period-container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.fear-period-btn {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 35%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 8px;
+  padding: 7px 14px;
+  color: var(--fp-text2, #A5ACC7) !important;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.fear-period-btn:hover {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 60%, transparent) !important;
+  border-color: var(--fp-border, rgba(255, 255, 255, 0.2)) !important;
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.fear-period-btn.active {
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 28%, transparent) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.fear-history-summary {
+  margin-left: auto;
+  color: var(--fp-text2, #A5ACC7) !important;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Table Header */
+.fear-history-table-header {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1.8fr 1fr 0.9fr 1.2fr;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 70%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fp-text2, rgba(255, 255, 255, 0.7)) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fear-history-th {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.fear-history-th:hover {
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.fear-history-th.is-sorted {
+  color: var(--fp-accent, #4D70EF) !important;
+}
+
+/* Table Rows & Scroll */
+.fear-history-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding-right: 4px;
+  padding-bottom: 64px;
+  position: relative;
+}
+
+.fear-history-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1.8fr 1fr 0.9fr 1.2fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 45%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.06)) !important;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fear-history-row:hover {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 65%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4D70EF) 40%, transparent) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--fp-accent, #4D70EF) 18%, transparent) !important;
+}
+
+/* Floating Sticky Pagination */
+.fear-sticky-pagination {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 85%, transparent) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fear-pager-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 40%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.fear-pager-btn:hover {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 80%, transparent) !important;
+  border-color: var(--fp-border, rgba(255, 255, 255, 0.2)) !important;
+  color: var(--fp-text, #ffffff) !important;
+  transform: translateY(-1px);
+}
+
+.fear-pager-btn.active {
+  background: var(--fp-accent, #4D70EF) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--fp-accent, #4D70EF) 35%, transparent) !important;
+}
+
+.fear-pager-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ---------- Карточки друзей (Friends page) ---------- */
+
+.friend-card {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 58%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+}
+
+.friend-card:hover {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 65%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4D70EF) 45%, transparent) !important;
+}
+
+.friend-card--online {
+  background: linear-gradient(90deg, color-mix(in srgb, #42e84a 12%, transparent), color-mix(in srgb, var(--fp-surface, #1B1A25) 58%, transparent) 60%) !important;
+}
+
+.friend-card-name {
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.friend-card-name:hover {
+  color: var(--fp-accent, #4D70EF) !important;
+}
+
+.friend-card-sub,
+.friend-card-meta {
+  color: var(--fp-text2, #A5ACC7) !important;
+}
+
+.friends-section-title {
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.friends-section-count {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+}
+
+.friends-empty {
+  border-color: var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+}
+
+.friend-action,
+.friend-server-btn {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+}
+
+.friend-action:hover:not(:disabled),
+.friend-server-btn:hover {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 90%, transparent) !important;
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.friend-action.is-active,
+.friend-action--blue {
+  color: var(--fp-accent, #4D70EF) !important;
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 25%, transparent) !important;
+}
+
+.friend-action.is-active:hover:not(:disabled),
+.friend-action--blue:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 40%, transparent) !important;
+  color: #ffffff !important;
+}
+
+.friend-confirm-btn.is-blue {
+  background: var(--fp-accent, #4D70EF) !important;
+  color: #ffffff !important;
+}
+
+.friend-confirm-btn.is-ghost {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+}
+
+.friend-confirm-player {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+  color: var(--fp-text, #ffffff) !important;
+}
+
+/* ---------- Модальные окна (Добавить / Редактировать блокировку / modal-all / modal-tl) ---------- */
+
+.fixed:has(> .modal-tl),
+.fixed:has(> div > .modal-all),
+.modal-overlay {
+  background: color-mix(in srgb, var(--fp-bg, #0F0E19) 60%, rgba(0, 0, 0, 0.82)) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+.modal-tl,
+.bg-secondary:has(.modal-all),
+div:has(> div > .modal-all),
+.modal-all {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--fp-bg, #0F0E19) 95%, #000) 0%, color-mix(in srgb, var(--fp-surface, #1B1A25) 92%, #000) 50%, color-mix(in srgb, var(--fp-bg, #0F0E19) 97%, #000) 100%) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8), 0 0 35px color-mix(in srgb, var(--fp-accent, #4D70EF) 22%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+}
+
+.modal-tl .modal-all,
+.bg-secondary:has(.modal-all) .modal-all,
+div:has(> div > .modal-all) .modal-all {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 24px !important;
+}
+
+.modal-title-all {
+  color: var(--fp-text, #ffffff) !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  margin: 0 0 16px 0 !important;
+  padding-right: 48px !important;
+  line-height: 1.3 !important;
+  word-break: break-word !important;
+}
+
+.modal-tl button[aria-label="Close"],
+div:has(> .modal-all) button[aria-label="Close"],
+div:has(> div > .modal-all) button[aria-label="Close"],
+.close-button {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 65%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 50% !important;
+  color: var(--fp-text, #ffffff) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.modal-tl button[aria-label="Close"]:hover,
+div:has(> .modal-all) button[aria-label="Close"]:hover,
+div:has(> div > .modal-all) button[aria-label="Close"]:hover,
+.close-button:hover {
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 30%, transparent) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  transform: scale(1.08) !important;
+}
+
+.modal-tl button[aria-label="Close"] svg path,
+div:has(> .modal-all) button[aria-label="Close"] svg path,
+div:has(> div > .modal-all) button[aria-label="Close"] svg path {
+  stroke: var(--fp-text, #ffffff) !important;
+}
+
+.profile-box-content-title {
+  color: var(--fp-text, #ffffff) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  margin-bottom: 6px !important;
+  margin-top: 14px !important;
+  letter-spacing: 0.2px !important;
+}
+
+.profile-box-content-title:first-child {
+  margin-top: 0 !important;
+}
+
+.segment-picker {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 65%, #000 35%) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  display: flex !important;
+}
+
+.picker-choose {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  color: var(--fp-text2, #A5ACC7) !important;
+  transition: all 0.2s ease !important;
+}
+
+.picker-choose p,
+.picker-choose span {
+  color: inherit !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+}
+
+.picker-choose:hover:not(.picked) {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.picker-choose.picked {
+  background: var(--fp-accent, #4D70EF) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4D70EF) 85%, #fff 15%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--fp-accent, #4D70EF) 45%, transparent) !important;
+}
+
+.picker-choose.picked p,
+.picker-choose.picked span {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.profile-box-content-input,
+.reason-input__field {
+  background: color-mix(in srgb, var(--fp-surface, #1B1A25) 65%, #000 35%) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 12px !important;
+  transition: all 0.2s ease !important;
+  overflow: hidden !important;
+}
+
+.profile-box-content-input:hover,
+.reason-input__field:hover {
+  border-color: color-mix(in srgb, var(--fp-text2, #A5ACC7) 40%, transparent) !important;
+}
+
+.profile-box-content-input:focus-within,
+.reason-input__field:focus-within {
+  border-color: var(--fp-accent, #4D70EF) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--fp-accent, #4D70EF) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 60%, transparent) !important;
+}
+
+.profile-box-content-input input,
+.reason-input__field input,
+.profile-box-content-input-select {
+  background: transparent !important;
+  border: none !important;
+  color: var(--fp-text, #ffffff) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 10px 14px !important;
+  width: 100% !important;
+  outline: none !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+.profile-box-content-input input::placeholder,
+.reason-input__field input::placeholder {
+  color: var(--fp-text2, #A5ACC7) !important;
+  opacity: 0.7 !important;
+}
+
+.reason-input__toggle {
+  color: var(--fp-text2, #A5ACC7) !important;
+  padding-right: 12px !important;
+  transition: color 0.2s ease !important;
+}
+
+.reason-input__toggle:hover,
+.reason-input__toggle.open {
+  color: var(--fp-accent, #4D70EF) !important;
+}
+
+.profile-box-content-fast-btns {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+
+.profile-box-content-fast-btn {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 55%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 10px !important;
+  color: var(--fp-text, #ffffff) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  padding: 8px 12px !important;
+  flex: 1 1 calc(20% - 6px) !important;
+  min-width: 65px !important;
+  text-align: center !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  cursor: pointer !important;
+}
+
+.profile-box-content-fast-btn:hover {
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 25%, transparent) !important;
+  border-color: var(--fp-accent, #4D70EF) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fp-accent, #4D70EF) 30%, transparent) !important;
+}
+
+.reason-input__list {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--fp-bg, #0F0E19) 97%, #000) 0%, color-mix(in srgb, var(--fp-surface, #1B1A25) 97%, #000) 100%) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 25px color-mix(in srgb, var(--fp-accent, #4D70EF) 20%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  padding: 6px !important;
+  z-index: 99999 !important;
+}
+
+.reason-input__list button {
+  color: var(--fp-text, #ffffff) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  transition: all 0.15s ease !important;
+}
+
+.reason-input__list button:hover,
+.reason-input__list button:focus-visible {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 80%, transparent) !important;
+  color: #ffffff !important;
+}
+
+.reason-input__list button.picked {
+  background: color-mix(in srgb, var(--fp-accent, #4D70EF) 30%, transparent) !important;
+  border: 1px solid var(--fp-accent, #4D70EF) !important;
+  color: #ffffff !important;
+}
+
+.reason-input__rule {
+  color: var(--fp-accent, #4D70EF) !important;
+  font-weight: 600 !important;
+}
+
+.reason-input__time {
+  color: var(--fp-text2, #A5ACC7) !important;
+}
+
+.buttons-container {
+  display: flex !important;
+  gap: 12px !important;
+  margin-top: 20px !important;
+}
+
+.buttons-container .default-button,
+.default-button.black,
+.default-button.blue {
+  height: 48px !important;
+  padding: 0 20px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-sizing: border-box !important;
+}
+
+.buttons-container .default-button p,
+.default-button.black p,
+.default-button.blue p {
+  margin: 0 !important;
+  font-weight: 600 !important;
+}
+
+.buttons-container .default-button.black,
+.default-button.black {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 65%, transparent) !important;
+  border: 1px solid var(--fp-border, rgba(255, 255, 255, 0.12)) !important;
+  color: var(--fp-text, #ffffff) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+.buttons-container .default-button.black p,
+.default-button.black p {
+  color: var(--fp-text, #ffffff) !important;
+}
+
+.buttons-container .default-button.black:hover:not(:disabled):not([data-disabled]),
+.default-button.black:hover:not(:disabled):not([data-disabled]) {
+  background: color-mix(in srgb, var(--fp-surface2, #28263C) 95%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fp-text, #ffffff) 30%, transparent) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+.buttons-container .default-button.black:hover:not(:disabled):not([data-disabled]) p,
+.default-button.black:hover:not(:disabled):not([data-disabled]) p {
+  color: #ffffff !important;
+}
+
+.buttons-container .default-button.blue,
+.default-button.blue,
+.modal-all .default-button:not(.black):not(.picker-choose):not(.profile-box-content-fast-btn) {
+  background: var(--fp-accent, #4D70EF) !important;
+  border: 1px solid color-mix(in srgb, var(--fp-accent, #4D70EF) 85%, #fff 15%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--fp-accent, #4D70EF) 45%, transparent) !important;
+}
+
+.buttons-container .default-button.blue p,
+.default-button.blue p,
+.modal-all .default-button:not(.black):not(.picker-choose):not(.profile-box-content-fast-btn) p {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.buttons-container .default-button.blue:hover:not(:disabled):not([data-disabled]),
+.default-button.blue:hover:not(:disabled):not([data-disabled]),
+.modal-all .default-button:not(.black):not(.picker-choose):not(.profile-box-content-fast-btn):hover:not(:disabled) {
+  background: var(--fp-accent, #4D70EF) !important;
+  background-color: var(--fp-accent, #4D70EF) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--fp-accent, #4D70EF) 45%, transparent) !important;
+}
+/* Перенесённая компактная навигация и тикеты из FearProject Tools. */
+.header-nav-buttons {
+  gap: 4px !important;
+  padding: 4px !important;
+}
+.header-nav-button {
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+}
+.header-nav-button[href*="guide" i],
+.header-nav-button[href*="manual" i],
+.header-nav-button[href*="гайд" i] {
+  display: none !important;
+}
+.fear-custom-reports-container .fear-custom-header,
+.fear-custom-reports-container .fear-custom-report-row {
+  padding: 10px 14px !important;
+}
+.fear-custom-reports-container .fear-custom-report-row .default-button {
+  min-width: 110px !important;
+  padding: 8px 12px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+}
+.fear-custom-reports-container .fear-custom-report-row .col-actions {
+  flex-basis: 250px !important;
+  gap: 8px !important;
+}
+
+/* Устаревшие плавающие панели FearHelper отключены. */
+#fear-punish-nav-item,
+#fear-admin-history-nav-item,
+#fear-copy-steamid-btn,
+#fear-evasion-profile-card,
+#fear-evasion-admin-button,
+#fear-evasion-page,
+.fear-action-btn-row {
+  display: none !important;
+}
+
+/* Панель помощников не должна перекрывать тикетные окна. */
+.fear-cz-shield {
+  z-index: 9990 !important;
+}
+.fear-cz-shield-popup.open {
+  z-index: 9991 !important;
+}
+#fear-ticket-overlay,
+.fear-modal-overlay,
+.fear-ticket-modal {
+  z-index: 100010 !important;
+}
+
+/* Окно подробностей тикета наследует выбранную тему сайта. */
+#fear-ticket-overlay {
+  background: color-mix(in srgb, var(--fp-bg, #080a10) 72%, transparent) !important;
+  backdrop-filter: blur(8px) saturate(125%) !important;
+}
+#fear-ticket-overlay .fear-ticket-modal {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--fp-bg, #080a10) 94%, var(--fp-surface, #12151f)) 0%,
+    color-mix(in srgb, var(--fp-surface, #12151f) 92%, var(--fp-card, #1a1e2c)) 100%) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.12)) !important;
+  color: var(--fp-text, #eef0f7) !important;
+  box-shadow: 0 28px 80px color-mix(in srgb, var(--fp-bg, #080a10) 72%, transparent),
+    0 0 34px color-mix(in srgb, var(--fp-accent, #6d7cff) 18%, transparent) !important;
+}
+#fear-ticket-overlay .fear-ticket-title,
+#fear-ticket-overlay .fear-ticket-line-value,
+#fear-ticket-overlay .fear-ticket-line-value a,
+#fear-ticket-overlay .fear-ticket-reason-text,
+#fear-ticket-overlay .fear-ticket-msg-bubble,
+#fear-ticket-overlay .fear-ticket-msg-name {
+  color: var(--fp-text, #eef0f7) !important;
+}
+#fear-ticket-overlay .fear-ticket-panel {
+  background: color-mix(in srgb, var(--fp-card, #1a1e2c) 78%, transparent) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.12)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fp-text, #fff) 4%, transparent) !important;
+}
+#fear-ticket-overlay .fear-ticket-panel-title,
+#fear-ticket-overlay .fear-ticket-line-label,
+#fear-ticket-overlay .fear-ticket-msg-head,
+#fear-ticket-overlay .fear-ticket-reason-label,
+#fear-ticket-overlay .fear-ticket-loading {
+  color: var(--fp-muted, var(--fp-text2, #9aa3b8)) !important;
+}
+#fear-ticket-overlay .fear-ticket-reason,
+#fear-ticket-overlay .fear-ticket-msg-bubble {
+  background: color-mix(in srgb, var(--fp-surface, #12151f) 72%, transparent) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.10)) !important;
+}
+#fear-ticket-overlay .fear-ticket-msg-bubble {
+  border: 1px solid var(--fp-border, rgba(255,255,255,.08));
+}
+#fear-ticket-overlay .fear-ticket-export-btn {
+  background: color-mix(in srgb, var(--fp-card, #1a1e2c) 82%, transparent) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.16)) !important;
+  color: var(--fp-text, #eef0f7) !important;
+}
+#fear-ticket-overlay .fear-ticket-export-btn:hover,
+#fear-ticket-overlay .fear-ticket-close:hover {
+  background: color-mix(in srgb, var(--fp-accent, #6d7cff) 18%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #6d7cff) 55%, transparent) !important;
+  color: var(--fp-text, #fff) !important;
+}
+#fear-ticket-overlay .fear-ticket-detail-btn {
+  background: color-mix(in srgb, var(--fp-accent, #6d7cff) 20%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #6d7cff) 52%, transparent) !important;
+  color: var(--fp-text, #fff) !important;
+}
+
+/* Плавное переключение верхних вкладок/разделов. */
+.header-nav-buttons .header-nav-button {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: color .22s ease, background-color .22s ease, border-color .22s ease,
+    transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease !important;
+}
+.header-nav-buttons .header-nav-button::after {
+  transform: scaleX(0) !important;
+  transform-origin: center !important;
+  opacity: 0 !important;
+  transition: transform .24s cubic-bezier(.22,1,.36,1), opacity .18s ease !important;
+}
+.header-nav-buttons .header-nav-button:hover {
+  transform: translateY(-1px) !important;
+}
+.header-nav-buttons .header-nav-button-active::after,
+.header-nav-buttons .header-nav-button[aria-current="page"]::after,
+.header-nav-buttons .header-nav-button.active::after {
+  transform: scaleX(1) !important;
+  opacity: 1 !important;
+}
+.header-nav-buttons .header-nav-button-active,
+.header-nav-buttons .header-nav-button[aria-current="page"],
+.header-nav-buttons .header-nav-button.active {
+  background: color-mix(in srgb, var(--fp-accent, #6d7cff) 18%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #6d7cff) 38%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fp-text, #fff) 8%, transparent),
+    0 5px 18px color-mix(in srgb, var(--fp-accent, #6d7cff) 14%, transparent) !important;
+}
+
+/* Финальная унификация: вся тикетная модалка и верхняя панель используют
+   одну и ту же базу выбранной темы, без фиолетовых/старых прослоек. */
+#fear-ticket-overlay .fear-ticket-modal,
+#fear-ticket-overlay .fear-ticket-panel,
+#fear-ticket-overlay .fear-ticket-reason,
+#fear-ticket-overlay .fear-ticket-msg-bubble,
+#fear-ticket-overlay .fear-ticket-export-btn,
+#fear-ticket-overlay .fear-ticket-close {
+  background-color: color-mix(in srgb, var(--fp-bg, #0f0e19) 88%, var(--fp-accent, #4d70ef) 12%) !important;
+}
+#fear-ticket-overlay .fear-ticket-modal {
+  background-image: linear-gradient(145deg,
+    color-mix(in srgb, var(--fp-bg, #0f0e19) 96%, var(--fp-accent, #4d70ef) 4%),
+    color-mix(in srgb, var(--fp-bg, #0f0e19) 86%, var(--fp-accent, #4d70ef) 14%)) !important;
+}
+#fear-ticket-overlay .fear-ticket-panel {
+  background-image: linear-gradient(145deg,
+    color-mix(in srgb, var(--fp-bg, #0f0e19) 91%, var(--fp-accent, #4d70ef) 9%),
+    color-mix(in srgb, var(--fp-bg, #0f0e19) 84%, var(--fp-accent, #4d70ef) 16%)) !important;
+}
+#fear-ticket-overlay .fear-ticket-reason,
+#fear-ticket-overlay .fear-ticket-msg-bubble {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 80%, var(--fp-accent, #4d70ef) 20%) !important;
+}
+#fear-ticket-overlay .fear-ticket-line-value,
+#fear-ticket-overlay .fear-ticket-reason,
+#fear-ticket-overlay .fear-ticket-msg-bubble,
+#fear-ticket-overlay .fear-ticket-export-btn,
+#fear-ticket-overlay .fear-ticket-close {
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 30%, var(--fp-text, #fff) 8%) !important;
+}
+#fear-ticket-overlay .fear-ticket-title,
+#fear-ticket-overlay .fear-ticket-panel-title,
+#fear-ticket-overlay .fear-ticket-line-label,
+#fear-ticket-overlay .fear-ticket-line-value,
+#fear-ticket-overlay .fear-ticket-reason-label,
+#fear-ticket-overlay .fear-ticket-reason-text,
+#fear-ticket-overlay .fear-ticket-msg-head,
+#fear-ticket-overlay .fear-ticket-msg-name,
+#fear-ticket-overlay .fear-ticket-msg-bubble {
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--fp-accent, #4d70ef) 16%, transparent);
+}
+.header-nav-buttons {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 84%, var(--fp-accent, #4d70ef) 16%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 30%, var(--fp-text, #fff) 8%) !important;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--fp-bg, #0f0e19) 60%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--fp-text, #fff) 7%, transparent) !important;
+}
+.header-nav-buttons .header-nav-button {
+  color: var(--fp-text, #eef0f7) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.header-nav-buttons .header-nav-button:hover,
+.header-nav-buttons .header-nav-button-active,
+.header-nav-buttons .header-nav-button[aria-current="page"],
+.header-nav-buttons .header-nav-button.active {
+  background: color-mix(in srgb, var(--fp-accent, #4d70ef) 24%, var(--fp-bg, #0f0e19) 76%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 46%, transparent) !important;
+  color: var(--fp-text, #fff) !important;
+}
+
+/* Меню «Сайты помощники»: тема сайта + мягкое открытие без рывка. */
+.fear-cz-shield-label,
+.fear-cz-shield-btn {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 84%, var(--fp-accent, #4d70ef) 16%) !important;
+  border: 1px solid color-mix(in srgb, var(--fp-accent, #4d70ef) 30%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  color: var(--fp-text, #fff) !important;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--fp-bg, #0f0e19) 65%, transparent),
+    0 0 18px color-mix(in srgb, var(--fp-accent, #4d70ef) 12%, transparent) !important;
+}
+.fear-cz-shield-label:hover,
+.fear-cz-shield-btn:hover {
+  background: color-mix(in srgb, var(--fp-accent, #4d70ef) 24%, var(--fp-bg, #0f0e19) 76%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 52%, transparent) !important;
+}
+.fear-cz-shield-popup {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 94%, var(--fp-accent, #4d70ef) 6%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 36%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  box-shadow: 0 18px 45px color-mix(in srgb, var(--fp-bg, #0f0e19) 72%, transparent),
+    0 0 24px color-mix(in srgb, var(--fp-accent, #4d70ef) 16%, transparent) !important;
+  transform: translateY(12px) scale(.94) !important;
+  transition: opacity .22s ease, transform .32s cubic-bezier(.16,1,.3,1), visibility .22s !important;
+}
+.fear-cz-shield-popup.open {
+  transform: translateY(0) scale(1) !important;
+}
+.fear-cz-shield-link {
+  color: var(--fp-text, #fff) !important;
+  transition: background .18s ease, color .18s ease, opacity .24s ease, transform .32s cubic-bezier(.16,1,.3,1) !important;
+}
+.fear-cz-shield-link:hover {
+  background: color-mix(in srgb, var(--fp-accent, #4d70ef) 18%, transparent) !important;
+  color: var(--fp-text, #fff) !important;
+}
+
+/* Выпадающие списки лидеров и селекторы сайта. */
+.ui-select-trigger,
+.leaderboard-period,
+.leaderboard-filters .ui-select-trigger {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 78%, var(--fp-accent, #4d70ef) 22%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 42%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  color: var(--fp-text, #fff) !important;
+}
+[role="listbox"],
+[role="menu"] {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 92%, var(--fp-accent, #4d70ef) 8%) !important;
+  border: 1px solid color-mix(in srgb, var(--fp-accent, #4d70ef) 38%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  color: var(--fp-text, #fff) !important;
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--fp-bg, #0f0e19) 70%, transparent),
+    0 0 22px color-mix(in srgb, var(--fp-accent, #4d70ef) 14%, transparent) !important;
+}
+[role="option"],
+[role="menuitem"],
+.ui-select-option,
+.period-option {
+  background: transparent !important;
+  color: var(--fp-text2, var(--fp-muted, #a5acc7)) !important;
+  transition: background .16s ease, color .16s ease !important;
+}
+[role="option"]:hover,
+[role="option"][aria-selected="true"],
+[role="menuitem"]:hover,
+.ui-select-option:hover,
+.ui-select-option.is-active,
+.ui-select-option.is-selected,
+.period-option:hover,
+.period-option.active {
+  background: color-mix(in srgb, var(--fp-accent, #4d70ef) 24%, transparent) !important;
+  color: var(--fp-text, #fff) !important;
+}
+
+/* CAPTCHA/выбор картинки в окне промокода. */
+.promo-input-container,
+.promo-input-container [class*="captcha" i],
+.promo-input-container [class*="image" i] {
+  background: color-mix(in srgb, var(--fp-bg, #0f0e19) 84%, var(--fp-accent, #4d70ef) 16%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 34%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  color: var(--fp-text, #fff) !important;
+}
+.promo-input-container button,
+.promo-input-container [role="button"] {
+  background: color-mix(in srgb, var(--fp-surface, #1b1a25) 72%, transparent) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.12)) !important;
+  color: var(--fp-text, #fff) !important;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease !important;
+}
+.promo-input-container button:hover,
+.promo-input-container [role="button"]:hover {
+  background: color-mix(in srgb, var(--fp-accent, #4d70ef) 25%, transparent) !important;
+  border-color: var(--fp-accent, #4d70ef) !important;
+  transform: translateY(-1px);
+}
+
+/* Точный блок CAPTCHA: его внутренние элементы имеют inline-цвета сайта. */
+.promo-input-container {
+  /* Сливаем контейнер промокода с фоном самого modal-tl. */
+  background: rgba(34, 16, 14, .24) !important;
+  border-color: color-mix(in srgb, var(--fp-border, rgba(255,255,255,.12)) 72%, transparent) !important;
+}
+.promo-input-container > .profile-box-content-input {
+  background: color-mix(in srgb, var(--fp-surface2, #28263c) 62%, var(--fp-bg, #0f0e19) 38%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 28%, var(--fp-border, rgba(255,255,255,.12))) !important;
+}
+.promo-input-container > .profile-box-content-input input {
+  background: transparent !important;
+  color: var(--fp-text, #fff) !important;
+}
+.promo-input-container > div:nth-of-type(2) {
+  background: color-mix(in srgb, var(--fp-surface2, #28263c) 62%, var(--fp-bg, #0f0e19) 38%) !important;
+  border: 1px solid color-mix(in srgb, var(--fp-accent, #4d70ef) 28%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  box-shadow: none !important;
+}
+.promo-input-container > div:nth-of-type(2) > div:first-of-type {
+  background: color-mix(in srgb, var(--fp-surface2, #28263c) 62%, var(--fp-bg, #0f0e19) 38%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 22%, var(--fp-border, rgba(255,255,255,.12))) !important;
+}
+.promo-input-container > div:nth-of-type(2) p {
+  color: var(--fp-text2, var(--fp-muted, #a5acc7)) !important;
+}
+.promo-input-container > div:nth-of-type(2) button {
+  background: color-mix(in srgb, var(--fp-surface2, #28263c) 62%, var(--fp-bg, #0f0e19) 38%) !important;
+  border: 1px solid color-mix(in srgb, var(--fp-accent, #4d70ef) 22%, var(--fp-border, rgba(255,255,255,.12))) !important;
+  color: var(--fp-text, #fff) !important;
+}
+.promo-input-container > div:nth-of-type(2) button:hover,
+.promo-input-container > div:nth-of-type(2) button:focus-visible {
+  background: color-mix(in srgb, var(--fp-accent, #4d70ef) 34%, var(--fp-surface, #1b1a25) 66%) !important;
+  border-color: var(--fp-accent, #4d70ef) !important;
+}
+
+/* Кнопка «Принять» в штатной таблице тикетов: hover не должен возвращать синий цвет сайта. */
+.data-table__cell--end a.default-button.blue:hover,
+.data-table__cell--end a.default-button.blue:focus-visible,
+.data-table__cell--end button.default-button.blue:hover,
+.data-table__cell--end button.default-button.blue:focus-visible {
+  background: var(--fp-accent, #4d70ef) !important;
+  background-color: var(--fp-accent, #4d70ef) !important;
+  border-color: var(--fp-accent, #4d70ef) !important;
+  color: var(--fp-text, #fff) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--fp-accent, #4d70ef) 42%, transparent) !important;
+  transform: translateY(-1px) !important;
+  outline: none !important;
+}
+
+.data-table__cell--end a.default-button.blue:hover p,
+.data-table__cell--end a.default-button.blue:focus-visible p,
+.data-table__cell--end button.default-button.blue:hover p,
+.data-table__cell--end button.default-button.blue:focus-visible p {
+  color: var(--fp-text, #fff) !important;
+}
+
+.data-table__cell--end .default-button.blue::before,
+.data-table__cell--end .default-button.blue:hover::before,
+.data-table__cell--end .default-button.blue:focus::before,
+.data-table__cell--end .default-button.blue:focus-visible::before {
+  opacity: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+/* Поиск игрока: финальное переопределение динамического стиля окна. */
+#fear-player-search-overlay .fear-ps-modal {
+  background: var(--fp-surface, #22100e) !important;
+  border: 1px solid var(--fp-border, rgba(255,255,255,.12)) !important;
+  color: var(--fp-text, #fff) !important;
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--fp-bg, #140707) 78%, transparent) !important;
+}
+#fear-player-search-overlay .fear-ps-title {
+  color: var(--fp-text, #fff) !important;
+}
+#fear-player-search-overlay .fear-ps-close {
+  background: color-mix(in srgb, var(--fp-surface2, #321815) 54%, transparent) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.12)) !important;
+  color: var(--fp-text2, #c8b6b4) !important;
+}
+#fear-player-search-overlay .fear-ps-close:hover,
+#fear-player-search-overlay .fear-ps-close:focus-visible {
+  background: color-mix(in srgb, var(--fp-accent, #dd4242) 24%, var(--fp-surface2, #321815) 76%) !important;
+  border-color: var(--fp-accent, #dd4242) !important;
+  color: var(--fp-text, #fff) !important;
+  outline: none !important;
+}
+#fear-player-search-overlay .fear-ps-input {
+  background: var(--fp-bg, #140707) !important;
+  border-color: var(--fp-border, rgba(255,255,255,.12)) !important;
+  color: var(--fp-text, #fff) !important;
+}
+#fear-player-search-overlay .fear-ps-input:focus {
+  border-color: var(--fp-accent, #dd4242) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fp-accent, #dd4242) 18%, transparent) !important;
+}
+#fear-player-search-overlay .fear-ps-filter,
+#fear-player-search-overlay .fear-ps-filter.is-on {
+  background: color-mix(in srgb, var(--fp-accent, #dd4242) 18%, var(--fp-surface2, #321815) 82%) !important;
+  border-color: color-mix(in srgb, var(--fp-accent, #dd4242) 65%, transparent) !important;
+  color: var(--fp-text, #fff) !important;
+}
+#fear-player-search-overlay .fear-ps-filter input:checked {
+  background: var(--fp-accent, #dd4242) !important;
+  border-color: var(--fp-accent, #dd4242) !important;
+}
+
