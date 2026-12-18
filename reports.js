@@ -335,13 +335,13 @@
     const d = new Date(str);
     return Number.isNaN(d.getTime()) ? null : d;
   }
-  function fmtDateTime(raw, withYear = true) {
+  function fmtDateTime(raw) {
+    // Всегда показываем год, чтобы было видно, что сообщение не из прошлого года.
     const d = parseTime(raw);
     if (!d) return "—";
     try {
       return d.toLocaleString("ru-RU", {
-        day: "2-digit", month: "2-digit",
-        year: withYear ? "numeric" : undefined,
+        day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit"
       });
     } catch (_) {
@@ -3533,7 +3533,7 @@
           const b = document.createElement("b");
           b.textContent = "«" + hit.text + "»";
           q.appendChild(b);
-          const when = fmtDateTime(hit.time, false);
+          const when = fmtDateTime(hit.time);
           if (when && when !== "—") q.appendChild(h("small", "", when));
           q.addEventListener("click", (e) => {
             e.preventDefault();
@@ -3578,7 +3578,7 @@
       e.preventDefault();
       e.stopPropagation();
       const text = logs.map((msg) => {
-        const t = fmtDateTime(msg.created_at || msg.date || msg.time, false);
+        const t = fmtDateTime(msg.created_at || msg.date || msg.time);
         const who = msg.player_name || "Игрок";
         return "[" + t + "] " + who + ": " + String(msg.message || msg.text || "");
       }).join("\n");
@@ -3647,7 +3647,7 @@
           mh.appendChild(h("span", "fs-msg-rule fs-msg-rule--" + suffix, r));
         });
         if (msg.is_team) mh.appendChild(h("span", "fs-msg-team", "команда"));
-        mh.appendChild(h("span", "fs-msg-time", fmtDateTime(msg.created_at || msg.date || msg.time, false)));
+        mh.appendChild(h("span", "fs-msg-time", fmtDateTime(msg.created_at || msg.date || msg.time)));
         body.appendChild(mh);
         body.appendChild(h("div", "fs-msg-text", msg.message || msg.text || ""));
         item.appendChild(body);
@@ -3838,7 +3838,7 @@
         const tab = h("button", "fs-report-tab" + (idx === modalState.activeIndex ? " is-active" : ""));
         tab.type = "button";
         tab.appendChild(document.createTextNode("Репорт #" + rep.id));
-        const time = fmtDateTime(rep.created_at, false);
+        const time = fmtDateTime(rep.created_at);
         if (time && time !== "—") tab.appendChild(h("small", "", time));
         tab.addEventListener("click", () => selectReport(idx));
         ui.tabs.appendChild(tab);
