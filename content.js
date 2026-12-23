@@ -2838,6 +2838,22 @@
     }
   }
 
+  // Скрываем только вариант «Игроку выдано предупреждение» в форме закрытия репорта.
+  // «Выдано предупреждение» и остальные варианты остаются на месте.
+  function normalizeVerdictText(text) {
+    return String(text || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase().replace(/[.!]+$/g, "");
+  }
+  function hideWarningVerdictOption() {
+    if (!/^\/admin\/report\/[^/]+/i.test(location.pathname || "")) return;
+    document.querySelectorAll(".ticket-info-result-button").forEach((btn) => {
+      const text = normalizeVerdictText(btn.textContent || "");
+      if (text !== "игроку выдано предупреждение") return;
+      btn.style.setProperty("display", "none", "important");
+      btn.setAttribute("data-fs-hidden", "player-warning-verdict");
+      btn.setAttribute("aria-hidden", "true");
+    });
+  }
+
   function ensureFeatures() {
     ensureRulesSearch();
     ensureCrown();
@@ -2845,6 +2861,7 @@
     ensurePunishBadge();
     hideProfileActionButtons();
     ensureProfileButtons();
+    hideWarningVerdictOption();
   }
 
   window.openHistoryPanel = openHistoryPanel;
@@ -2859,6 +2876,7 @@
       chrome.storage.local.get("fearBgImage", (localData) => {
         localBgImage = localData && localData.fearBgImage ? localData.fearBgImage : "";
         applyTheme();
+        hideWarningVerdictOption();
       });
     });
 
@@ -2866,6 +2884,7 @@
       if (area === "sync" && changes[SETTINGS_KEY]) {
         settings = normalizeSettings(changes[SETTINGS_KEY].newValue);
         applyTheme();
+        hideWarningVerdictOption();
       }
       if (area === "local" && changes.fearBgImage) {
         localBgImage = changes.fearBgImage.newValue || "";

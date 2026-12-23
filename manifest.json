@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fear Studio",
-  "version": "2.7.4",
+  "version": "2.7.5",
   "description": "Темы и инструменты модератора для fearproject.ru: 38 тем, переключатели функций, быстрый онлайн/офлайн статус, «Античит» по 150 записей на странице, счётчик проверок на ПК, кнопки SteamID, Discord и детектов античита в профиле, статистика банов и мутов за сегодня, репорты, правила 2.1–2.4, 2.14 и 2.16, report spam, сводка, альт-аккаунты, кэш 10 минут.",
   "permissions": ["storage"],
   "host_permissions": ["https://fearproject.ru/*", "https://api.fearproject.ru/*"],
