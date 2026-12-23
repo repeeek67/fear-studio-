@@ -37,8 +37,7 @@
     rulePills: true,
     spamPills: true,
     roleBadges: true,
-    anticheat: true,
-    hideWarning: true
+    anticheat: true
   };
   const ALT_CONCURRENCY = 1;
   const ALT_VISIBLE_LIMIT = 6;
@@ -87,6 +86,7 @@
   let featureFlags = Object.assign({}, FEATURE_DEFAULTS);
   const presenceCache = new Map(); // steamid -> { ts, online, unknown, serverId, serverName }
   const presenceInflight = new Map();
+  let presenceIo = null;
   let serversMapCache = { ts: 0, map: new Map(), promise: null };
   // Удалённая конфигурация (общая для всех пользователей расширения)
   let remoteRulePatterns = { "2.14": [], "2.4": [], "2.3": [], "2.2": [], "2.16": [], "2.1": [] };
@@ -1095,6 +1095,34 @@
   const RULE216_BRAND_EN_RE = new RegExp("(?:^| )(?:i|im|we)(?: [a-z]+){0,2} (?:play|playing|use|using|used|run|running|have|got|bought|downloaded|installed|inject|injected|cheat|cheating)(?: with| on)?(?: [a-z0-9]+){0,2}? (?:" + RULE214_BRAND_SRC + ")(?= |$)");
   const RULE216_EN_NEG_RE = /(?:^| )(?:not|no|dont|don t|never|without)(?= |$)/;
 
+  // Не считаем признанием вопросы, ставки, споры, пересказ чужих слов и условия:
+  // «5000 ставишь что я с читами?)», «спорим я читер?», «он сказал что я читер».
+  const RULE216_SKIP_BEFORE_RE = /(?:^|\s)(?:ставишь|ставлю|ставим|ставка|поставишь|спорим|поспорим|поспорить|спор|пари|бет|бьюсь|об\s+заклад|держишь\s+пари|думаешь|думает|думают|считаешь|считает|считают|веришь|верит|сказал|сказала|сказали|говорит|говорят|пишет|пишут|написал|написала|орет|орут|кричит|кричат|называет|называют|обвиняет|обвиняют|жалуется|утверждает|решил|решила|решили|по-твоему|разве|неужели|если|будто|якобы|как\s+будто)\s+(?:[а-я0-9]+\s+){0,3}$/;
+  const RULE216_WHAT_BEFORE_RE = /(?:^|\s)что\s*$/;
+  const RULE216_CONFESS_WHAT_RE = /(?:^|\s)(?:признаюсь|сознаюсь|каюсь|говорю|заявляю|подтверждаю)\s+что\s*$/;
+  const RULE216_EN_SKIP_BEFORE_RE = /(?:^| )(?:bet|bets|think|thinks|thought|said|says|say|suspect|if|whether|maybe|probably|doubt)(?: [a-z]+){0,3} $/;
+
+  function isRule216Guarded(text, raw, m) {
+    if (!m) return true;
+    const before = (text.slice(Math.max(0, m.index - 64), m.index).trim() + " ");
+    if (RULE216_SKIP_BEFORE_RE.test(before)) return true;
+    if (RULE216_WHAT_BEFORE_RE.test(before) && !RULE216_CONFESS_WHAT_RE.test(before)) return true;
+    const after = text.slice(m.index + m[0].length).trim();
+    const rawTrim = String(raw || "").trim();
+    // Вопрос без продолжения: «я читер?», «я с читами?»
+    if (!after && /[?？]\s*[)\]]*\s*$/.test(rawTrim)) return true;
+    return false;
+  }
+  function isRule216EnGuarded(text, raw, m) {
+    if (!m) return true;
+    const before = text.slice(Math.max(0, m.index - 44), m.index).trim() + " ";
+    if (RULE216_EN_SKIP_BEFORE_RE.test(before) || RULE216_EN_NEG_RE.test(before) || RULE216_EN_NEG_RE.test(m[0])) return true;
+    const after = text.slice(m.index + m[0].length).trim();
+    const rawTrim = String(raw || "").trim();
+    if (!after && /[?？]\s*[)\]]*\s*$/.test(rawTrim)) return true;
+    return false;
+  }
+
   function findRule216Matches(rawText, normText) {
     const raw = String(rawText || "").toLowerCase().replace(/ё/g, "е");
     const norm = String(normText || "");
@@ -1104,26 +1132,25 @@
     const add = (m) => { if (m && m[0]) found.push(m[0].trim()); };
     // 1) Русские признания без названия чита: «я читер», «у меня вх», «играю с читами»
     const direct = RULE216_DIRECT_RE.exec(norm);
-    if (direct) add(direct);
+    if (direct && !isRule216Guarded(norm, raw, direct)) add(direct);
     const firstVerb = RULE216_FIRST_VERB_RE.exec(norm);
-    if (firstVerb) add(firstVerb);
+    if (firstVerb && !isRule216Guarded(norm, raw, firstVerb)) add(firstVerb);
     const possess = RULE216_POSSESS_RE.exec(norm);
-    if (possess) add(possess);
+    if (possess && !isRule216Guarded(norm, raw, possess)) add(possess);
     const state = RULE216_STATE_RE.exec(norm);
-    if (state) add(state);
+    if (state && !isRule216Guarded(norm, raw, state)) add(state);
     const confess = RULE216_CONFESS_RE.exec(norm);
-    if (confess) add(confess);
+    if (confess && !isRule216Guarded(norm, raw, confess)) add(confess);
     const prodrop = RULE216_PRODROP_RE.exec(norm);
     if (prodrop) {
       const before = norm.slice(Math.max(0, prodrop.index - 24), prodrop.index) + " ";
-      if (!RULE216_NEG_BEFORE_RE.test(before)) add(prodrop);
+      if (!RULE216_NEG_BEFORE_RE.test(before) && !isRule216Guarded(norm, raw, prodrop)) add(prodrop);
     }
     // 2) Английские признания: «i cheat», «im cheating», «i use cheats»
     RULE216_EN_RES.forEach((re) => {
       const m = re.exec(raw);
       if (!m) return;
-      const before = raw.slice(Math.max(0, m.index - 18), m.index) + " ";
-      if (RULE216_EN_NEG_RE.test(before) || RULE216_EN_NEG_RE.test(m[0])) return;
+      if (isRule216EnGuarded(raw, raw, m)) return;
       add(m);
     });
     // 3) Признания с названием чита (бренд + 1-е лицо)
@@ -1133,13 +1160,18 @@
         [RULE216_BRAND_STATE_RE, false],
         [RULE216_BRAND_POSSESS_RE, false],
         [RULE216_BRAND_PRODROP_RE, true],
-        [RULE216_BRAND_EN_RE, true]
-      ].forEach(([re, checkNeg]) => {
+        [RULE216_BRAND_EN_RE, "en"]
+      ].forEach(([re, mode]) => {
         const m = re.exec(hay);
         if (!m) return;
-        if (checkNeg) {
+        if (mode === "en") {
+          if (isRule216EnGuarded(hay, raw, m)) return;
+        } else if (mode === true) {
           const before = hay.slice(Math.max(0, m.index - 24), m.index) + " ";
           if (RULE216_NEG_BEFORE_RE.test(before) || RULE216_EN_NEG_RE.test(before) || RULE216_EN_NEG_RE.test(m[0])) return;
+          if (isRule216Guarded(hay, raw, m)) return;
+        } else {
+          if (isRule216Guarded(hay, raw, m)) return;
         }
         add(m);
       });
@@ -2380,8 +2412,17 @@
     if (serversMapCache.map && Date.now() - serversMapCache.ts < SERVERS_MAP_TTL) return serversMapCache.map;
     if (serversMapCache.promise) return serversMapCache.promise;
     serversMapCache.promise = (async () => {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => { try { controller.abort(); } catch (_) {} }, 8000) : 0;
       try {
-        const resp = await apiFetch(SITE + "/api/servers/summary", { priority: true });
+        // Отдельный прямой запрос (не через общий планировщик), чтобы карта серверов
+        // не задерживала онлайн-статусы в очереди API.
+        const resp = await fetch(SITE + "/api/servers/summary", {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
         if (!resp.ok) throw new Error("http " + resp.status);
         const data = await resp.json();
         const map = new Map();
@@ -2393,6 +2434,8 @@
       } catch (_) {
         serversMapCache.promise = null;
         return serversMapCache.map || new Map();
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     })();
     return serversMapCache.promise;
@@ -2409,15 +2452,25 @@
         if (!resp.ok) throw new Error("http " + resp.status);
         const data = await resp.json();
         const serverId = data && data.server_id != null ? data.server_id : null;
-        let serverName = "";
-        if (serverId != null) {
-          try {
-            const map = await fetchServersNameMap();
-            serverName = map.get(String(serverId)) || "";
-          } catch (_) {}
-        }
-        const res = { ts: Date.now(), online: serverId != null, unknown: false, serverId, serverName };
+        // Статус показываем СРАЗУ, не дожидаясь названия сервера.
+        const res = { ts: Date.now(), online: serverId != null, unknown: false, serverId, serverName: "" };
         presenceCache.set(sid, res);
+        if (serverId != null) {
+          const cachedMap = serversMapCache.map;
+          if (cachedMap && cachedMap.size && Date.now() - serversMapCache.ts < SERVERS_MAP_TTL) {
+            res.serverName = cachedMap.get(String(serverId)) || "";
+            refreshPresenceBadgesForSid(sid);
+          } else {
+            fetchServersNameMap().then((map) => {
+              const name = map && map.get(String(serverId));
+              if (!name) return;
+              const current = presenceCache.get(sid);
+              if (current && current.serverId === serverId) current.serverName = name;
+              res.serverName = name;
+              refreshPresenceBadgesForSid(sid);
+            }).catch(() => {});
+          }
+        }
         return res;
       } catch (_) {
         const res = { ts: Date.now(), online: false, unknown: true, serverId: null, serverName: "" };
@@ -2450,12 +2503,46 @@
     el.title = title;
     el.appendChild(h("span", "fs-presence-text", text));
   }
-  function hydratePresence(root) {
+  function refreshPresenceBadgesForSid(sid) {
+    const res = presenceCache.get(sid);
+    if (!res) return;
+    document.querySelectorAll('[data-fs-presence-sid="' + sid + '"][data-fs-presence-bound="1"]').forEach((el) => {
+      if (el.isConnected) renderPresenceBadge(el, res);
+    });
+  }
+  function bindPresenceBadge(el) {
+    if (!el || !el.isConnected || el.dataset.fsPresenceBound === "1") return;
+    const sid = normalizeSteamId(el.dataset.fsPresenceSid);
+    if (!sid) return;
+    el.dataset.fsPresenceBound = "1";
+    fetchPresence(sid).then((res) => renderPresenceBadge(el, res));
+  }
+  function ensurePresenceObserver() {
+    if (presenceIo || typeof IntersectionObserver !== "function") return;
+    presenceIo = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        presenceIo.unobserve(el);
+        el.dataset.fsPresenceObserved = "";
+        bindPresenceBadge(el);
+      });
+    }, { rootMargin: "200px 0px" });
+  }
+  function hydratePresence(root, lazy) {
     (root || document).querySelectorAll("[data-fs-presence-sid]").forEach((el) => {
-      const sid = normalizeSteamId(el.dataset.fsPresenceSid);
-      if (!sid || el.dataset.fsPresenceBound === "1") return;
-      el.dataset.fsPresenceBound = "1";
-      fetchPresence(sid).then((res) => renderPresenceBadge(el, res));
+      if (el.dataset.fsPresenceBound === "1") return;
+      if (lazy) {
+        ensurePresenceObserver();
+        if (presenceIo) {
+          if (el.dataset.fsPresenceObserved !== "1") {
+            el.dataset.fsPresenceObserved = "1";
+            presenceIo.observe(el);
+          }
+          return;
+        }
+      }
+      bindPresenceBadge(el);
     });
   }
 
@@ -4216,7 +4303,9 @@
         rowPresence.appendChild(h("span", "fs-presence-text", "…"));
         profileLink.appendChild(rowPresence);
       }
-      hydratePresence(profileLink);
+      // В списке репортов проверяем онлайн только у видимых строк (лениво),
+      // чтобы не ставить в очередь десятки лишних запросов.
+      hydratePresence(profileLink, true);
     }
   }
 
@@ -4337,6 +4426,9 @@
   loadFeatureFlags();
   loadRemoteConfig(false);
   loadPersistedCaches();
+  // На странице репортов заранее подгружаем названия серверов (один запрос),
+  // чтобы онлайн-плашки сразу показывали сервер в подсказке.
+  if (isReportsPage()) fetchServersNameMap();
   try {
     window.addEventListener("pagehide", flushPersistCaches);
     document.addEventListener("visibilitychange", () => {

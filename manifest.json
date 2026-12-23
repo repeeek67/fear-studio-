@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Fear Studio",
-  "version": "2.6.1",
-  "description": "Темы и инструменты модератора для fearproject.ru: 38 тем, переключатели функций в попапе, онлайн/офлайн статус в репортах и «Античите», скрытие забаненных аккаунтов в «Античите», репорты, правила 2.1–2.4, 2.14 и 2.16, report spam, сводка, альт-аккаунты, кэш проверок 10 минут.",
+  "version": "2.7.4",
+  "description": "Темы и инструменты модератора для fearproject.ru: 38 тем, переключатели функций, быстрый онлайн/офлайн статус, «Античит» по 150 записей на странице, счётчик проверок на ПК, кнопки SteamID, Discord и детектов античита в профиле, статистика банов и мутов за сегодня, репорты, правила 2.1–2.4, 2.14 и 2.16, report spam, сводка, альт-аккаунты, кэш 10 минут.",
   "permissions": ["storage"],
   "host_permissions": ["https://fearproject.ru/*", "https://api.fearproject.ru/*"],
   "background": { "service_worker": "background.js" },
@@ -14,8 +14,14 @@
       "world": "MAIN"
     },
     {
+      "matches": ["https://fearproject.ru/admin/anticheat*"],
+      "js": ["anticheat-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
       "matches": ["https://fearproject.ru/*"],
-      "js": ["themes.js", "remote-config.js", "helpers.js", "content.js", "site-theme.js", "snow.js", "sparkles.js", "tickets.js", "feartools-content.js", "reports.js", "anticheat.js"],
+      "js": ["themes.js", "remote-config.js", "helpers.js", "content.js", "site-theme.js", "snow.js", "sparkles.js", "tickets.js", "feartools-content.js", "reports.js", "anticheat.js", "extras.js"],
       "css": ["content.css", "visual-effects.css"],
       "run_at": "document_idle"
     }

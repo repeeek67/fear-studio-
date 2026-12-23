@@ -21,8 +21,7 @@
     rulePills: true,
     spamPills: true,
     roleBadges: true,
-    anticheat: true,
-    hideWarning: true
+    anticheat: true
   };
   const FEATURE_INPUTS = {
     moreButton: "featMore",
@@ -31,8 +30,7 @@
     rulePills: "featRules",
     spamPills: "featSpam",
     roleBadges: "featRoles",
-    anticheat: "featAnticheat",
-    hideWarning: "featHideWarning"
+    anticheat: "featAnticheat"
   };
 
   const FONTS = [
@@ -129,7 +127,8 @@
     status: $("status"), reset: $("reset"), openSite: $("openSite"),
     featMore: $("featMore"), featAlts: $("featAlts"), featSummary: $("featSummary"),
     featRules: $("featRules"), featSpam: $("featSpam"), featRoles: $("featRoles"),
-    featAnticheat: $("featAnticheat"), featHideWarning: $("featHideWarning")
+    featAnticheat: $("featAnticheat"),
+    dailyBans: $("dailyBans"), dailyMutes: $("dailyMutes"), dailyNote: $("dailyNote"), dailyRefresh: $("dailyRefresh")
   };
 
   const COLOR_INPUTS = {
@@ -162,6 +161,97 @@
   function openExternalUrl(url) {
     if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.create) chrome.tabs.create({ url });
     else window.open(url, "_blank", "noopener");
+  }
+
+  // ---------- Статистика за сегодня: баны и муты ----------
+  function countTodayPunishments(list) {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000;
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() / 1000;
+    let bans = 0, mutes = 0;
+    (Array.isArray(list) ? list : []).forEach((item) => {
+      const ts = Number(item && item.created);
+      if (!Number.isFinite(ts) || ts < start || ts >= end) return;
+      const type = Number(item.type);
+      if (type === 0) bans += 1;
+      else if (type === 1 || type === 2) mutes += 1;
+    });
+    return { ok: true, bans, mutes, total: bans + mutes };
+  }
+  function requestTabDailyStats(force) {
+    return new Promise((resolve) => {
+      if (typeof chrome === "undefined" || !chrome.tabs || !chrome.tabs.query || !chrome.tabs.sendMessage) return resolve(null);
+      try {
+        chrome.tabs.query({ url: "https://fearproject.ru/*" }, (tabs) => {
+          void chrome.runtime.lastError;
+          const list = Array.isArray(tabs) ? tabs : [];
+          if (!list.length) return resolve(null);
+          const active = list.find((tab) => tab.active);
+          const ordered = active ? [active].concat(list.filter((tab) => tab !== active)) : list;
+          let index = 0;
+          const tryNext = () => {
+            if (index >= ordered.length) return resolve(null);
+            const tab = ordered[index++];
+            try {
+              chrome.tabs.sendMessage(tab.id, { type: "FEAR_GET_DAILY_STATS", force: !!force }, (resp) => {
+                void chrome.runtime.lastError;
+                if (resp && resp.ok) return resolve(resp);
+                tryNext();
+              });
+            } catch (_) { tryNext(); }
+          };
+          tryNext();
+        });
+      } catch (_) { resolve(null); }
+    });
+  }
+  async function requestDailyStatsViaBackground(force) {
+    const url = "https://fearproject.ru/api/admin/punishments/my?type=0";
+    try {
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage) {
+        const resp = await new Promise((resolve) => {
+          chrome.runtime.sendMessage({ type: "FEAR_FETCH", url, noCache: true }, (res) => {
+            void chrome.runtime.lastError;
+            resolve(res || null);
+          });
+        });
+        if (resp && resp.ok) {
+          const data = resp.data;
+          const list = Array.isArray(data) ? data : (Array.isArray(data && data.items) ? data.items : []);
+          return countTodayPunishments(list);
+        }
+        if (resp && (resp.status === 401 || resp.status === 403)) return { ok: false, status: resp.status };
+      }
+    } catch (_) {}
+    try {
+      const res = await fetch(url, { credentials: "include", cache: "no-store" });
+      if (!res.ok) return { ok: false, status: res.status };
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (Array.isArray(data && data.items) ? data.items : []);
+      return countTodayPunishments(list);
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+  async function loadDailyStats(force) {
+    if (!els.dailyBans || !els.dailyMutes) return;
+    if (els.dailyNote) els.dailyNote.textContent = "загружаем…";
+    let result = await requestTabDailyStats(force);
+    if (!result || !result.ok) result = await requestDailyStatsViaBackground(force);
+    if (result && result.ok) {
+      els.dailyBans.textContent = String(result.bans);
+      els.dailyMutes.textContent = String(result.mutes);
+      const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      if (els.dailyNote) els.dailyNote.textContent = "за сегодня · обновлено в " + time;
+    } else {
+      els.dailyBans.textContent = "—";
+      els.dailyMutes.textContent = "—";
+      if (els.dailyNote) {
+        els.dailyNote.textContent = result && (result.status === 401 || result.status === 403)
+          ? "нет доступа к списку блокировок"
+          : "нет данных — откройте fearproject.ru";
+      }
+    }
   }
 
   function cloneDefaultSettings() {
@@ -755,8 +845,7 @@
         : key === "rulePills" ? "Плашки правил"
         : key === "spamPills" ? "Метка Report spam"
         : key === "roleBadges" ? "Бейджи должностей"
-        : key === "anticheat" ? "Улучшения «Античита»"
-        : "Скрытие «Выдано предупреждение»";
+        : "Улучшения «Античита»";
       save(true);
       showStatus(label + (input.checked ? ": вкл" : ": выкл"), true);
     });
@@ -820,10 +909,15 @@
     btn.addEventListener("click", () => openExternalUrl(btn.dataset.openUrl));
   });
 
+  if (els.dailyRefresh) {
+    els.dailyRefresh.addEventListener("click", () => loadDailyStats(true));
+  }
+
   // ---------- Boot ----------
   initFontSelect(els.fontFamily, "Оригинал сайта (Onest)");
   initFontSelect(els.headingFont, "Оригинал сайта (Bounded)");
   render();
+  loadDailyStats(false);
 
   Promise.all([
     storage.get("sync", KEY),
@@ -840,4 +934,6 @@
   }).catch(() => {
     showStatus("Не удалось загрузить настройки", false);
   });
+
+  window.FearStudioPopup = { loadDailyStats, countTodayPunishments };
 })();

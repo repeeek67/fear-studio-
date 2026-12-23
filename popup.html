@@ -624,6 +624,29 @@
       color: var(--txt-2);
       line-height: 1.5;
     }
+    .daily-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: linear-gradient(140deg, color-mix(in srgb, var(--p-accent) 12%, transparent), rgba(255, 255, 255, 0.025));
+      border: 1px solid color-mix(in srgb, var(--p-accent) 24%, transparent);
+    }
+    .daily-stat {
+      display: flex; flex-direction: column; gap: 2px;
+      min-width: 0; padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--stroke);
+    }
+    .daily-num { font-size: 20px; font-weight: 850; line-height: 1.1; color: var(--txt); }
+    .daily-stat--bans .daily-num { color: #ff9b9b; }
+    .daily-stat--mutes .daily-num { color: #ffd27a; }
+    .daily-lab { font-size: 10px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--txt-3); }
+    .daily-refresh { width: 32px !important; height: 32px !important; flex: 0 0 32px; padding: 0 !important; }
+    .daily-note { grid-column: 1 / -1; font-size: 10px; color: var(--txt-3); line-height: 1.3; }
     .info-card b { color: var(--txt); font-weight: 700; }
     .info-card .info-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .info-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.03em; color: var(--p-accent-2); background: color-mix(in srgb, var(--p-accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--p-accent) 24%, transparent); border-radius: 6px; padding: 2px 7px; }
@@ -858,6 +881,26 @@
       <section class="tab-panel" data-panel="more">
         <div class="section">
           <div class="section-head">
+            <span class="section-title">Сегодня выдано</span>
+            <span class="section-note" id="dailyNote">за сегодня</span>
+          </div>
+          <div class="daily-card">
+            <div class="daily-stat daily-stat--bans">
+              <span class="daily-num" id="dailyBans">…</span>
+              <span class="daily-lab">Банов</span>
+            </div>
+            <div class="daily-stat daily-stat--mutes">
+              <span class="daily-num" id="dailyMutes">…</span>
+              <span class="daily-lab">Мутов</span>
+            </div>
+            <button type="button" class="btn btn-icon daily-refresh" id="dailyRefresh" title="Обновить статистику за сегодня" aria-label="Обновить статистику за сегодня">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
             <span class="section-title">Функции модератора</span>
             <span class="section-note">вкл / выкл</span>
           </div>
@@ -932,16 +975,6 @@
                 <span class="slider"></span>
               </label>
             </div>
-            <div class="toggle-card">
-              <div>
-                <div class="toggle-card-title">Убирать «Выдано предупреждение»</div>
-                <div class="toggle-card-desc">Скрывать этот вариант при закрытии репорта</div>
-              </div>
-              <label class="switch" title="Скрывать «Выдано предупреждение»">
-                <input type="checkbox" id="featHideWarning" />
-                <span class="slider"></span>
-              </label>
-            </div>
           </div>
         </div>
 
@@ -985,7 +1018,7 @@
 
         <div class="section" style="margin-bottom:0">
           <div class="info-card">
-            <b>Fear Studio 2.6.1</b> — оформление и инструменты модератора на fearproject.ru.
+            <b>Fear Studio 2.7.4</b> — оформление и инструменты модератора на fearproject.ru.
             <div class="info-tags">
               <span class="info-tag">38 тем</span>
               <span class="info-tag">Переключатели функций</span>

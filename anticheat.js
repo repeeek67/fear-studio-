@@ -17,6 +17,8 @@
   const PRESENCE_TTL = 30 * 1000;
   const SERVERS_TTL = 5 * 60 * 1000;
   const PRESENCE_GAP = 180;
+  const CHECKS_TTL = 5 * 60 * 1000;
+  const CHECKS_GAP = 150;
 
   let enabled = true;
   let filterOnline = false;
@@ -24,10 +26,15 @@
   let hideBanned = true; // по умолчанию скрываем забаненные аккаунты
   let scheduled = false;
   let presenceActive = 0;
+  let rowIo = null;
   const presenceQueue = [];
   const presenceCache = new Map(); // sid -> { ts, online, unknown, serverId, serverName }
   const presencePending = new Map();
   let serversCache = { ts: 0, map: new Map(), promise: null };
+  let checksActive = 0;
+  const checksQueue = [];
+  const checksCache = new Map(); // sid -> { ts, total, last, error }
+  const checksPending = new Map();
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
@@ -186,6 +193,20 @@
       }
       .fs-ac-copy:hover { color: var(--fp-text, #fff) !important; border-color: color-mix(in srgb, var(--fp-accent, #4d70ef) 55%, transparent) !important; }
       .fs-ac-copy.is-copied { color: #6ee7a8 !important; border-color: rgba(110, 231, 168, 0.45) !important; }
+      .fs-ac-checks {
+        display: inline-flex !important; align-items: center !important; justify-content: center !important;
+        height: 20px !important; padding: 0 6px !important; border-radius: 7px !important;
+        border: 1px solid rgba(130, 170, 255, 0.46) !important;
+        background: rgba(130, 170, 255, 0.11) !important;
+        color: #9dc2ff !important;
+        font-family: inherit !important; font-size: 10px !important; font-weight: 800 !important;
+        line-height: 1 !important; white-space: nowrap !important; box-sizing: border-box !important;
+        flex: 0 0 auto !important; text-decoration: none !important; letter-spacing: 0 !important;
+        cursor: pointer !important;
+      }
+      .fs-ac-checks:hover { border-color: #9dc2ff !important; background: rgba(130, 170, 255, 0.2) !important; color: #cfe1ff !important; }
+      .fs-ac-checks--zero { opacity: 0.55 !important; border-color: color-mix(in srgb, var(--fp-text, #fff) 16%, transparent) !important; background: color-mix(in srgb, var(--fp-text, #fff) 4%, transparent) !important; color: var(--fp-muted, #9aa1b8) !important; }
+      .fs-ac-checks--loading { opacity: 0.65 !important; }
       @media (prefers-reduced-motion: reduce) {
         .fs-ac-presence--online .fs-ac-presence-dot, .fs-ac-presence--loading .fs-ac-presence-dot { animation: none !important; }
       }
@@ -217,7 +238,12 @@
   }
   async function rawPresence(sid) {
     try {
-      const resp = await fetch(SITE + "/api/servers/player/" + encodeURIComponent(sid), { credentials: "include", headers: { Accept: "application/json" }, cache: "no-store" });
+      let resp = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        resp = await fetch(SITE + "/api/servers/player/" + encodeURIComponent(sid), { credentials: "include", headers: { Accept: "application/json" }, cache: "no-store" });
+        if (resp.status === 429) { await sleep(1100); continue; }
+        break;
+      }
       if (!resp.ok) throw new Error("http " + resp.status);
       const data = await resp.json();
       const serverId = data && data.server_id != null ? data.server_id : null;
@@ -266,6 +292,90 @@
     return p;
   }
 
+  // ---------- Количество проверок на ПК (история проверок /admin/checks) ----------
+  async function rawChecks(sid) {
+    try {
+      let resp = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        resp = await fetch(SITE + "/api/admin/checks?page=1&limit=1&q=" + encodeURIComponent(sid), {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+          cache: "no-store"
+        });
+        if (resp.status === 429) { await sleep(1200); continue; }
+        break;
+      }
+      if (!resp.ok) throw new Error("http " + resp.status);
+      const data = await resp.json();
+      const total = Number(data && data.total);
+      const last = data && Array.isArray(data.items) && data.items[0] ? data.items[0] : null;
+      return { ts: Date.now(), total: Number.isFinite(total) ? total : 0, last, error: false };
+    } catch (_) {
+      return { ts: Date.now(), total: null, last: null, error: true };
+    }
+  }
+  function pumpChecksQueue() {
+    if (checksActive >= 1 || !checksQueue.length) return;
+    const job = checksQueue.shift();
+    checksActive += 1;
+    rawChecks(job.sid)
+      .then((res) => {
+        checksCache.set(job.sid, res);
+        job.resolve(res);
+      })
+      .catch(() => job.resolve({ ts: Date.now(), total: null, last: null, error: true }))
+      .finally(() => {
+        setTimeout(() => {
+          checksActive -= 1;
+          pumpChecksQueue();
+        }, CHECKS_GAP);
+      });
+  }
+  function requestChecks(sid) {
+    if (!sid) return Promise.resolve(null);
+    const cached = checksCache.get(sid);
+    const ttl = cached && cached.error ? 30 * 1000 : CHECKS_TTL;
+    if (cached && Date.now() - cached.ts < ttl) return Promise.resolve(cached);
+    if (checksPending.has(sid)) return checksPending.get(sid);
+    const p = new Promise((resolve) => {
+      checksQueue.push({ sid, resolve });
+      pumpChecksQueue();
+    }).then((res) => {
+      checksPending.delete(sid);
+      return res;
+    });
+    checksPending.set(sid, p);
+    return p;
+  }
+  function formatCheckDate(ts) {
+    const n = Number(ts);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    try {
+      return new Date(n * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch (_) { return ""; }
+  }
+  function updateChecksElements(sid, res) {
+    document.querySelectorAll('.fs-ac-checks[data-fs-ac-sid="' + sid + '"]').forEach((el) => {
+      if (!el.isConnected) return;
+      el.classList.remove("fs-ac-checks--loading", "fs-ac-checks--zero");
+      if (!res || res.error) {
+        el.textContent = "ПК: ?";
+        el.title = "Не удалось загрузить историю проверок";
+        return;
+      }
+      el.textContent = "ПК: " + res.total;
+      if (!res.total) el.classList.add("fs-ac-checks--zero");
+      let title = "Проверок на ПК: " + res.total;
+      if (res.last) {
+        const when = formatCheckDate(res.last.datestart || res.last.date_end);
+        if (when) title += " · последняя: " + when;
+        if (res.last.verdict) title += " (" + res.last.verdict + ")";
+        if (res.last.admin_name) title += " · админ: " + res.last.admin_name;
+      }
+      el.title = title + " · Нажмите, чтобы открыть историю проверок с этим SteamID";
+    });
+  }
+
   // ---------- Разметка ----------
   function presenceTitle(res) {
     if (!res) return "Проверяем онлайн-статус…";
@@ -290,6 +400,50 @@
     });
     applyFilters();
     refreshToolbar();
+  }
+
+  // Онлайн-статус и количество проверок ПК грузим только для видимых строк:
+  // на странице может быть 200 записей, но запросы нужны лишь для ~10–15 видимых.
+  function loadRowData(row) {
+    if (!row || !row.isConnected) return;
+    if (row.dataset.fsAcDataRequested === "1") return;
+    const sid = row.dataset.fsAcSid;
+    if (!sid) return;
+    row.dataset.fsAcDataRequested = "1";
+    if (rowIo && row.dataset.fsAcObserved === "1") {
+      try { rowIo.unobserve(row); } catch (_) {}
+      row.dataset.fsAcObserved = "";
+    }
+    row.dataset.fsAcOnline = "pending";
+    requestPresence(sid).then((res) => updatePresenceElements(sid, res));
+    requestChecks(sid).then((res) => updateChecksElements(sid, res));
+  }
+  function ensureRowObserver() {
+    if (rowIo || typeof IntersectionObserver !== "function") return;
+    rowIo = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const row = entry.target;
+        if (!row.isConnected) {
+          try { rowIo.unobserve(row); } catch (_) {}
+          return;
+        }
+        if (row.classList.contains("fs-ac-row--filtered")) return;
+        loadRowData(row);
+      });
+    }, { rootMargin: "180px 0px" });
+  }
+  function observeRowData(row) {
+    if (!row || row.dataset.fsAcDataRequested === "1") return;
+    ensureRowObserver();
+    if (rowIo) {
+      if (row.dataset.fsAcObserved !== "1") {
+        row.dataset.fsAcObserved = "1";
+        rowIo.observe(row);
+      }
+    } else {
+      loadRowData(row);
+    }
   }
 
   function enhanceRow(row) {
@@ -357,6 +511,18 @@
     presence.appendChild(h("span", "fs-ac-presence-text", "…"));
     wrap.appendChild(presence);
 
+    const checksEl = document.createElement("a");
+    checksEl.className = "fs-ac-checks fs-ac-checks--loading";
+    // hash не сбрасывается сайтом при открытии; extras.js подставит SteamID в поиск
+    checksEl.href = "/admin/checks#fsq=" + encodeURIComponent(sid);
+    checksEl.target = "_blank";
+    checksEl.rel = "noopener noreferrer";
+    checksEl.dataset.fsAc = "checks";
+    checksEl.dataset.fsAcSid = sid;
+    checksEl.textContent = "ПК: …";
+    checksEl.title = "Загружаем количество проверок на ПК…";
+    wrap.appendChild(checksEl);
+
     const copyBtn = h("button", "fs-ac-copy", "ID");
     copyBtn.type = "button";
     copyBtn.dataset.fsAc = "copy";
@@ -368,8 +534,8 @@
     });
     wrap.appendChild(copyBtn);
 
-    row.dataset.fsAcOnline = "pending";
-    requestPresence(sid).then((res) => updatePresenceElements(sid, res));
+    row.dataset.fsAcOnline = "";
+    observeRowData(row);
   }
 
   async function copySteamId(sid, btn) {
@@ -502,6 +668,15 @@
       if (filterSuspect && row.dataset.fsAcActionable !== "1") show = false;
       row.classList.toggle("fs-ac-row--filtered", !show);
     });
+    // Если включён фильтр «Только онлайн», нужно проверить статус всех
+    // подходящих под остальные фильтры строк, а не только видимых.
+    if (filterOnline) {
+      rows.forEach((row) => {
+        if (row.dataset.fsAcBanned === "1") return;
+        if (filterSuspect && row.dataset.fsAcActionable !== "1") return;
+        if (row.dataset.fsAcDataRequested !== "1") loadRowData(row);
+      });
+    }
   }
   function refreshToolbar() {
     const table = document.querySelector(".data-table--anticheat");
@@ -542,6 +717,10 @@
     }
   }
   function teardown() {
+    if (rowIo) {
+      try { rowIo.disconnect(); } catch (_) {}
+      rowIo = null;
+    }
     const toolbar = document.getElementById(TOOLBAR_ID);
     if (toolbar) toolbar.remove();
     document.querySelectorAll('[data-fs-ac="player-wrap"]').forEach((wrap) => {
@@ -560,6 +739,8 @@
       delete row.dataset.fsAcBanned;
       delete row.dataset.fsAcHits;
       delete row.dataset.fsAcOnline;
+      delete row.dataset.fsAcObserved;
+      delete row.dataset.fsAcDataRequested;
     });
   }
 
@@ -641,6 +822,7 @@
   window.FearStudioAnticheat = {
     refresh: schedule,
     clearPresenceCache: () => { presenceCache.clear(); schedule(); },
+    clearChecksCache: () => { checksCache.clear(); schedule(); },
     setOnlineFilter: (value) => { filterOnline = !!value; applyFilters(); refreshToolbar(); },
     setSuspectFilter: (value) => { filterSuspect = !!value; applyFilters(); refreshToolbar(); },
     setHideBanned: (value) => { hideBanned = !!value; applyFilters(); refreshToolbar(); }
