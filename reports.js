@@ -28,6 +28,18 @@
   const SCAN_CACHE_PERSIST_TTL = 10 * 60 * 1000;
   const SCAN_CACHE_MAX_ALT = 140;
   const SCAN_CACHE_MAX_RULES = 220;
+  const PRESENCE_TTL = 30 * 1000;
+  const SERVERS_MAP_TTL = 5 * 60 * 1000;
+  const FEATURE_DEFAULTS = {
+    moreButton: true,
+    altBoxes: true,
+    summary: true,
+    rulePills: true,
+    spamPills: true,
+    roleBadges: true,
+    anticheat: true,
+    hideWarning: true
+  };
   const ALT_CONCURRENCY = 1;
   const ALT_VISIBLE_LIMIT = 6;
   const STYLE_ID = "fs-reports-style";
@@ -72,6 +84,10 @@
   let persistTimer = 0;
   let lastRemoteConfigSig = "";
   let rowsInitialized = false;
+  let featureFlags = Object.assign({}, FEATURE_DEFAULTS);
+  const presenceCache = new Map(); // steamid -> { ts, online, unknown, serverId, serverName }
+  const presenceInflight = new Map();
+  let serversMapCache = { ts: 0, map: new Map(), promise: null };
   // Удалённая конфигурация (общая для всех пользователей расширения)
   let remoteRulePatterns = { "2.14": [], "2.4": [], "2.3": [], "2.2": [], "2.16": [], "2.1": [] };
   let remoteRuleWindowHours = RULE_WINDOW_HOURS;
@@ -2221,6 +2237,67 @@
       }
       .fs-row-dimmed { opacity: .24 !important; filter: grayscale(.45); transition: opacity .18s ease !important; }
 
+      /* ===== Переключатели функций из попапа ===== */
+      html.fs-feat-more-off .fs-more-btn { display: none !important; }
+      html.fs-feat-alts-off .fs-alt-row { display: none !important; }
+      html.fs-feat-summary-off #fs-reports-summary { display: none !important; }
+      html.fs-feat-rules-off .fs-rule-pill { display: none !important; }
+      html.fs-feat-spam-off .fs-spam-pill { display: none !important; }
+      html.fs-feat-roles-off .fs-role-box { display: none !important; }
+
+      /* ===== Онлайн / офлайн статус ===== */
+      .fs-presence {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        height: 20px !important;
+        padding: 0 7px !important;
+        border-radius: 999px !important;
+        border: 1px solid color-mix(in srgb, var(--fs-text) 16%, transparent) !important;
+        background: color-mix(in srgb, var(--fs-text) 4%, transparent) !important;
+        font-family: inherit !important;
+        font-size: 9.5px !important;
+        font-weight: 750 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        flex: 0 0 auto !important;
+      }
+      .fs-presence-dot {
+        width: 6px !important; height: 6px !important;
+        flex: 0 0 6px !important;
+        border-radius: 50% !important;
+        background: #8a90a6 !important;
+        display: inline-block !important;
+      }
+      .fs-presence--online {
+        color: #6ee7a8 !important;
+        border-color: rgba(110, 231, 168, 0.42) !important;
+        background: rgba(110, 231, 168, 0.1) !important;
+      }
+      .fs-presence--online .fs-presence-dot {
+        background: #4ade80 !important;
+        box-shadow: 0 0 7px rgba(74, 222, 128, 0.85) !important;
+        animation: fsPresencePulse 1.8s ease-in-out infinite !important;
+      }
+      .fs-presence--offline {
+        color: var(--fs-text2) !important;
+        border-color: color-mix(in srgb, var(--fs-text) 12%, transparent) !important;
+        background: color-mix(in srgb, var(--fs-text) 3%, transparent) !important;
+      }
+      .fs-presence--offline .fs-presence-dot { background: #767c92 !important; }
+      .fs-presence--loading .fs-presence-dot { animation: fsPresenceBlink 1s ease-in-out infinite !important; }
+      .fs-row-presence { height: 19px !important; padding: 0 6px !important; font-size: 9px !important; gap: 3px !important; margin-left: 2px !important; }
+      .fs-row-presence .fs-presence-text { font-size: 9px !important; }
+      @keyframes fsPresencePulse {
+        0%, 100% { box-shadow: 0 0 4px rgba(74, 222, 128, 0.55); }
+        50% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.95); }
+      }
+      @keyframes fsPresenceBlink {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+      }
+
       @media (max-width: 760px) {
         .fs-modal-backdrop { padding: 10px !important; align-items: flex-end !important; }
         .fs-modal { max-height: 94vh; border-radius: 18px; }
@@ -2243,6 +2320,143 @@
       }
     `;
     (document.head || document.documentElement).appendChild(style);
+  }
+
+  // ---------- Переключатели функций (из попапа) ----------
+  function normalizeFeatures(raw) {
+    const out = Object.assign({}, FEATURE_DEFAULTS);
+    if (raw && typeof raw === "object") {
+      Object.keys(out).forEach((key) => { out[key] = raw[key] !== false; });
+    }
+    return out;
+  }
+  function isFeatureOn(key) {
+    return featureFlags[key] !== false;
+  }
+  function applyFeatureFlags() {
+    const html = document.documentElement;
+    if (!html) return;
+    html.classList.toggle("fs-feat-more-off", !isFeatureOn("moreButton"));
+    html.classList.toggle("fs-feat-alts-off", !isFeatureOn("altBoxes"));
+    html.classList.toggle("fs-feat-summary-off", !isFeatureOn("summary"));
+    html.classList.toggle("fs-feat-rules-off", !isFeatureOn("rulePills"));
+    html.classList.toggle("fs-feat-spam-off", !isFeatureOn("spamPills"));
+    html.classList.toggle("fs-feat-roles-off", !isFeatureOn("roleBadges"));
+    document.querySelectorAll(".data-table__row").forEach((row) => {
+      if (!isFeatureOn("rulePills")) row.classList.remove("fs-rule-broken");
+      else if (row.dataset && row.dataset.fsRules) row.classList.add("fs-rule-broken");
+    });
+    const summary = document.getElementById("fs-reports-summary");
+    if (summary) summary.style.removeProperty("display");
+    schedule();
+  }
+  function loadFeatureFlags() {
+    const applyFromSettings = (raw) => {
+      const features = raw && typeof raw === "object" ? raw.features : null;
+      featureFlags = normalizeFeatures(features);
+      applyFeatureFlags();
+    };
+    try {
+      if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync && chrome.storage.sync.get) {
+        chrome.storage.sync.get("fearSettings", (data) => {
+          try { if (chrome.runtime && chrome.runtime.lastError) return; } catch (_) {}
+          applyFromSettings(data && data.fearSettings);
+        });
+        if (chrome.storage.onChanged && chrome.storage.onChanged.addListener) {
+          chrome.storage.onChanged.addListener((changes, area) => {
+            if (area === "sync" && changes.fearSettings) applyFromSettings(changes.fearSettings.newValue);
+          });
+        }
+        return;
+      }
+    } catch (_) {}
+    try {
+      applyFromSettings(JSON.parse(localStorage.getItem("fearSettings") || "null"));
+    } catch (_) {}
+  }
+
+  // ---------- Онлайн / офлайн статус игрока ----------
+  async function fetchServersNameMap() {
+    if (serversMapCache.map && Date.now() - serversMapCache.ts < SERVERS_MAP_TTL) return serversMapCache.map;
+    if (serversMapCache.promise) return serversMapCache.promise;
+    serversMapCache.promise = (async () => {
+      try {
+        const resp = await apiFetch(SITE + "/api/servers/summary", { priority: true });
+        if (!resp.ok) throw new Error("http " + resp.status);
+        const data = await resp.json();
+        const map = new Map();
+        (Array.isArray(data) ? data : []).forEach((srv) => {
+          if (srv && srv.id != null) map.set(String(srv.id), srv.site_name || srv.name || ("Сервер #" + srv.id));
+        });
+        serversMapCache = { ts: Date.now(), map, promise: null };
+        return map;
+      } catch (_) {
+        serversMapCache.promise = null;
+        return serversMapCache.map || new Map();
+      }
+    })();
+    return serversMapCache.promise;
+  }
+  async function fetchPresence(steamid) {
+    const sid = normalizeSteamId(steamid);
+    if (!sid) return { ts: Date.now(), online: false, unknown: true, serverId: null, serverName: "" };
+    const cached = presenceCache.get(sid);
+    if (cached && Date.now() - cached.ts < PRESENCE_TTL) return cached;
+    if (presenceInflight.has(sid)) return presenceInflight.get(sid);
+    const task = (async () => {
+      try {
+        const resp = await apiFetch(SITE + "/api/servers/player/" + encodeURIComponent(sid), { priority: true });
+        if (!resp.ok) throw new Error("http " + resp.status);
+        const data = await resp.json();
+        const serverId = data && data.server_id != null ? data.server_id : null;
+        let serverName = "";
+        if (serverId != null) {
+          try {
+            const map = await fetchServersNameMap();
+            serverName = map.get(String(serverId)) || "";
+          } catch (_) {}
+        }
+        const res = { ts: Date.now(), online: serverId != null, unknown: false, serverId, serverName };
+        presenceCache.set(sid, res);
+        return res;
+      } catch (_) {
+        const res = { ts: Date.now(), online: false, unknown: true, serverId: null, serverName: "" };
+        presenceCache.set(sid, res);
+        return res;
+      } finally {
+        presenceInflight.delete(sid);
+      }
+    })();
+    presenceInflight.set(sid, task);
+    return task;
+  }
+  function renderPresenceBadge(el, res) {
+    if (!el || !el.isConnected) return;
+    el.classList.remove("fs-presence--loading", "fs-presence--online", "fs-presence--offline");
+    el.innerHTML = "";
+    el.appendChild(h("span", "fs-presence-dot"));
+    let text = "офлайн";
+    let cls = "fs-presence--offline";
+    let title = "Игрок сейчас не в игре (офлайн)";
+    if (res && res.unknown) {
+      text = "нет данных";
+      title = "Не удалось проверить онлайн-статус";
+    } else if (res && res.online) {
+      cls = "fs-presence--online";
+      text = "в игре";
+      title = "Игрок сейчас онлайн" + (res.serverName ? " · " + res.serverName : (res.serverId != null ? " · сервер #" + res.serverId : ""));
+    }
+    el.classList.add(cls);
+    el.title = title;
+    el.appendChild(h("span", "fs-presence-text", text));
+  }
+  function hydratePresence(root) {
+    (root || document).querySelectorAll("[data-fs-presence-sid]").forEach((el) => {
+      const sid = normalizeSteamId(el.dataset.fsPresenceSid);
+      if (!sid || el.dataset.fsPresenceBound === "1") return;
+      el.dataset.fsPresenceBound = "1";
+      fetchPresence(sid).then((res) => renderPresenceBadge(el, res));
+    });
   }
 
   // ---------- Короткая память проверок (localStorage, 10 минут) ----------
@@ -3004,8 +3218,14 @@
       requestSummaryUpdate();
       return;
     }
-    row.classList.add("fs-rule-broken");
     row.dataset.fsRules = rules.join(",");
+    if (!isFeatureOn("rulePills")) {
+      if (pill) pill.remove();
+      row.classList.remove("fs-rule-broken");
+      requestSummaryUpdate();
+      return;
+    }
+    row.classList.add("fs-rule-broken");
     const ordered = RULE_ORDER.filter((r) => rules.includes(r));
     const only21 = ordered.length === 1 && ordered[0] === "2.1";
     if (!pill) {
@@ -3437,6 +3657,14 @@
     const roleSlot = h("span", "fs-role-slot");
     roleSlot.dataset.fsRoleSid = sid || "";
     nameRow.appendChild(roleSlot);
+    if (sid) {
+      const presence = h("span", "fs-presence fs-presence--loading");
+      presence.dataset.fsPresenceSid = sid;
+      presence.title = "Проверяем онлайн-статус…";
+      presence.appendChild(h("span", "fs-presence-dot"));
+      presence.appendChild(h("span", "fs-presence-text", "проверяем…"));
+      nameRow.appendChild(presence);
+    }
     info.appendChild(nameRow);
     const steamRow = h("div", "fs-steam-row");
     steamRow.appendChild(h("span", "fs-steamid", sid ? "SteamID64: " + sid : "SteamID64: —"));
@@ -3699,6 +3927,8 @@
 
     // должности участников (Админ / Админ+ / Спонсор / Модератор …)
     hydrateRoleSlots(container);
+    // онлайн / офлайн статус участников
+    hydratePresence(container);
 
     // прокрутка к первому нарушению (если есть), иначе — к новым сообщениям
     requestAnimationFrame(() => {
@@ -3972,6 +4202,22 @@
     // 2) Бокс альт-аккаунтов под строкой репорта
     const unit = getRowUnit(row);
     mountAltRow(unit, row, info.steamid);
+
+    // 3) Онлайн / офлайн статус нарушителя прямо в строке репорта
+    const profileLink = getProfileLink(row);
+    if (profileLink) {
+      let rowPresence = profileLink.querySelector(".fs-row-presence");
+      if (!rowPresence || rowPresence.dataset.fsPresenceSid !== info.steamid) {
+        if (rowPresence) rowPresence.remove();
+        rowPresence = h("span", "fs-presence fs-row-presence fs-presence--loading");
+        rowPresence.dataset.fsPresenceSid = info.steamid;
+        rowPresence.title = "Проверяем онлайн-статус…";
+        rowPresence.appendChild(h("span", "fs-presence-dot"));
+        rowPresence.appendChild(h("span", "fs-presence-text", "…"));
+        profileLink.appendChild(rowPresence);
+      }
+      hydratePresence(profileLink);
+    }
   }
 
   function cleanupOrphans() {
@@ -4088,6 +4334,7 @@
   window.addEventListener("popstate", () => { setTimeout(schedule, 60); setTimeout(schedule, 320); });
   window.addEventListener("hashchange", schedule);
 
+  loadFeatureFlags();
   loadRemoteConfig(false);
   loadPersistedCaches();
   try {

@@ -14,6 +14,27 @@
 
   const ANIMATED_NAMES = ["none", "aurora", "neon", "stars", "lava", "grid", "breeze"];
 
+  const FEATURE_DEFAULTS = {
+    moreButton: true,
+    altBoxes: true,
+    summary: true,
+    rulePills: true,
+    spamPills: true,
+    roleBadges: true,
+    anticheat: true,
+    hideWarning: true
+  };
+  const FEATURE_INPUTS = {
+    moreButton: "featMore",
+    altBoxes: "featAlts",
+    summary: "featSummary",
+    rulePills: "featRules",
+    spamPills: "featSpam",
+    roleBadges: "featRoles",
+    anticheat: "featAnticheat",
+    hideWarning: "featHideWarning"
+  };
+
   const FONTS = [
     "Inter", "Roboto", "Montserrat", "Manrope", "Open Sans", "Rubik",
     "Comfortaa", "PT Sans", "Exo 2", "Unbounded", "Oswald", "Nunito",
@@ -31,6 +52,7 @@
     headingFont: "original",
     glass: false,
     animation: "none",
+    features: Object.assign({}, FEATURE_DEFAULTS),
     customCSS: ""
   };
 
@@ -104,7 +126,10 @@
     bgDim: $("bgDim"), bgDimVal: $("bgDimVal"),
     customCSS: $("customCSS"),
     exportBtn: $("exportBtn"), importBtn: $("importBtn"), importFile: $("importFile"),
-    status: $("status"), reset: $("reset"), openSite: $("openSite")
+    status: $("status"), reset: $("reset"), openSite: $("openSite"),
+    featMore: $("featMore"), featAlts: $("featAlts"), featSummary: $("featSummary"),
+    featRules: $("featRules"), featSpam: $("featSpam"), featRoles: $("featRoles"),
+    featAnticheat: $("featAnticheat"), featHideWarning: $("featHideWarning")
   };
 
   const COLOR_INPUTS = {
@@ -151,6 +176,7 @@
       headingFont: DEFAULT_SETTINGS.headingFont,
       glass: DEFAULT_SETTINGS.glass,
       animation: DEFAULT_SETTINGS.animation,
+      features: Object.assign({}, FEATURE_DEFAULTS),
       customCSS: DEFAULT_SETTINGS.customCSS
     };
   }
@@ -178,6 +204,10 @@
     next.headingFont = typeof value.headingFont === "string" ? value.headingFont : "original";
     next.glass = value.glass === true;
     next.animation = normalizeAnimationName(value.animation);
+    const rawFeatures = value.features && typeof value.features === "object" ? value.features : {};
+    Object.keys(FEATURE_DEFAULTS).forEach((key) => {
+      next.features[key] = rawFeatures[key] !== false;
+    });
     if (value.colors && typeof value.colors === "object") {
       Object.keys(next.colors).forEach((key) => {
         if (isHexColor(value.colors[key])) next.colors[key] = value.colors[key];
@@ -238,6 +268,11 @@
       headingFont: els.headingFont.value,
       glass: els.glass.checked,
       animation: normalizeAnimationName(settings.animation),
+      features: Object.keys(FEATURE_DEFAULTS).reduce((acc, key) => {
+        const input = els[FEATURE_INPUTS[key]];
+        acc[key] = input ? input.checked : settings.features[key] !== false;
+        return acc;
+      }, {}),
       customCSS: els.customCSS.value
     };
   }
@@ -459,6 +494,10 @@
     els.bgDimVal.textContent = settings.bgDim + "%";
     setSliderFill(els.bgDim);
     els.customCSS.value = settings.customCSS || "";
+    Object.keys(FEATURE_INPUTS).forEach((key) => {
+      const input = els[FEATURE_INPUTS[key]];
+      if (input) input.checked = settings.features[key] !== false;
+    });
 
     els.deletePreset.disabled = !(settings.preset && customPresets[settings.preset]);
     rebuildPresetOptions();
@@ -706,6 +745,22 @@
   els.fontFamily.addEventListener("change", () => { markCustom(); save(true); });
   els.headingFont.addEventListener("change", () => { markCustom(); save(true); });
   els.glass.addEventListener("change", () => { markCustom(); save(true); });
+  Object.keys(FEATURE_INPUTS).forEach((key) => {
+    const input = els[FEATURE_INPUTS[key]];
+    if (!input) return;
+    input.addEventListener("change", () => {
+      const label = key === "moreButton" ? "Кнопка «Ещё»"
+        : key === "altBoxes" ? "Блок альт-аккаунтов"
+        : key === "summary" ? "Сводка"
+        : key === "rulePills" ? "Плашки правил"
+        : key === "spamPills" ? "Метка Report spam"
+        : key === "roleBadges" ? "Бейджи должностей"
+        : key === "anticheat" ? "Улучшения «Античита»"
+        : "Скрытие «Выдано предупреждение»";
+      save(true);
+      showStatus(label + (input.checked ? ": вкл" : ": выкл"), true);
+    });
+  });
 
   els.bgImage.addEventListener("input", () => {
     markCustom();

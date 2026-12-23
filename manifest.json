@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Fear Studio",
-  "version": "2.5.2",
-  "description": "Темы оформления и инструменты модератора для fearproject.ru: 38 тем (включая анимированные), репорты, чат, правила 2.1–2.4, 2.14 и 2.16 с цитатами нарушений, report spam, полная сводка с фильтром по банам альтов, кэш проверок 10 минут, время сообщений с годом, альт-аккаунты и должности игроков.",
+  "version": "2.6.1",
+  "description": "Темы и инструменты модератора для fearproject.ru: 38 тем, переключатели функций в попапе, онлайн/офлайн статус в репортах и «Античите», скрытие забаненных аккаунтов в «Античите», репорты, правила 2.1–2.4, 2.14 и 2.16, report spam, сводка, альт-аккаунты, кэш проверок 10 минут.",
   "permissions": ["storage"],
   "host_permissions": ["https://fearproject.ru/*", "https://api.fearproject.ru/*"],
   "background": { "service_worker": "background.js" },
@@ -15,7 +15,7 @@
     },
     {
       "matches": ["https://fearproject.ru/*"],
-      "js": ["themes.js", "remote-config.js", "helpers.js", "content.js", "site-theme.js", "snow.js", "sparkles.js", "tickets.js", "feartools-content.js", "reports.js"],
+      "js": ["themes.js", "remote-config.js", "helpers.js", "content.js", "site-theme.js", "snow.js", "sparkles.js", "tickets.js", "feartools-content.js", "reports.js", "anticheat.js"],
       "css": ["content.css", "visual-effects.css"],
       "run_at": "document_idle"
     }

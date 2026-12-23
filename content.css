@@ -1698,4 +1698,7 @@ div:has(> div > .modal-all) button[aria-label="Close"] svg path {
   background: var(--fp-accent, #dd4242) !important;
   border-color: var(--fp-accent, #dd4242) !important;
 }
+[data-fs-hidden="warning-verdict"] {
+  display: none !important;
+}
 

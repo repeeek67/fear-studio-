@@ -52,9 +52,20 @@
     headingFont: "original",
     glass: false,
     animation: "none",
+    features: {
+      moreButton: true,
+      altBoxes: true,
+      summary: true,
+      rulePills: true,
+      spamPills: true,
+      roleBadges: true,
+      anticheat: true,
+      hideWarning: true
+    },
     customCSS: ""
   };
   const THEME_ANIMATIONS = ["none", "aurora", "neon", "stars", "lava", "grid", "breeze"];
+  const FEATURE_KEYS = ["moreButton", "altBoxes", "summary", "rulePills", "spamPills", "roleBadges", "anticheat", "hideWarning"];
 
   const FONT_IMPORTS = {
     "Inter": "Inter:wght@400;500;600;700;800",
@@ -88,6 +99,7 @@
       headingFont: DEFAULT_SETTINGS.headingFont,
       glass: DEFAULT_SETTINGS.glass,
       animation: DEFAULT_SETTINGS.animation,
+      features: Object.assign({}, DEFAULT_SETTINGS.features),
       customCSS: DEFAULT_SETTINGS.customCSS
     };
   }
@@ -116,6 +128,8 @@
     next.headingFont = typeof value.headingFont === "string" ? value.headingFont : "original";
     next.glass = value.glass === true;
     next.animation = THEME_ANIMATIONS.includes(value.animation) ? value.animation : "none";
+    const rawFeatures = value.features && typeof value.features === "object" ? value.features : {};
+    FEATURE_KEYS.forEach((key) => { next.features[key] = rawFeatures[key] !== false; });
 
     if (value.colors && typeof value.colors === "object") {
       Object.keys(next.colors).forEach((key) => {
@@ -2825,6 +2839,27 @@
     }
   }
 
+  // Скрываем вариант «Выдано предупреждение» при закрытии репорта.
+  // Сама кнопка остаётся в DOM (display:none), чтобы не сбивать индексы React.
+  function hideWarningVerdictOption() {
+    const hide = !settings || !settings.features || settings.features.hideWarning !== false;
+    if (!hide) {
+      document.querySelectorAll('[data-fs-hidden="warning-verdict"]').forEach((el) => {
+        el.style.removeProperty("display");
+        el.removeAttribute("data-fs-hidden");
+      });
+      return;
+    }
+    if (!/^\/admin\/report\/[^/]+/i.test(location.pathname || "")) return;
+    document.querySelectorAll(".ticket-info-result-button").forEach((btn) => {
+      const text = (btn.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (!/предупрежд/.test(text)) return;
+      btn.style.setProperty("display", "none", "important");
+      btn.setAttribute("data-fs-hidden", "warning-verdict");
+      btn.setAttribute("aria-hidden", "true");
+    });
+  }
+
   function ensureFeatures() {
     ensureRulesSearch();
     ensureCrown();
@@ -2832,6 +2867,7 @@
     ensurePunishBadge();
     hideProfileActionButtons();
     ensureProfileButtons();
+    hideWarningVerdictOption();
   }
 
   window.openHistoryPanel = openHistoryPanel;
@@ -2846,6 +2882,7 @@
       chrome.storage.local.get("fearBgImage", (localData) => {
         localBgImage = localData && localData.fearBgImage ? localData.fearBgImage : "";
         applyTheme();
+        hideWarningVerdictOption();
       });
     });
 
@@ -2853,6 +2890,7 @@
       if (area === "sync" && changes[SETTINGS_KEY]) {
         settings = normalizeSettings(changes[SETTINGS_KEY].newValue);
         applyTheme();
+        hideWarningVerdictOption();
       }
       if (area === "local" && changes.fearBgImage) {
         localBgImage = changes.fearBgImage.newValue || "";

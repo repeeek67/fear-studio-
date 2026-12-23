@@ -552,8 +552,11 @@
     }
     .toggle-card-title { font-size: 12.5px; font-weight: 600; color: var(--txt); }
     .toggle-card-desc { font-size: 10.5px; color: var(--txt-3); margin-top: 2px; line-height: 1.4; }
+    .toggle-list { display: flex; flex-direction: column; gap: 8px; }
+    .toggle-list .toggle-card { padding: 9px 11px; }
 
     .btn-row { display: flex; gap: 8px; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       height: 36px; padding: 0 12px;
@@ -855,6 +858,95 @@
       <section class="tab-panel" data-panel="more">
         <div class="section">
           <div class="section-head">
+            <span class="section-title">Функции модератора</span>
+            <span class="section-note">вкл / выкл</span>
+          </div>
+          <div class="toggle-list">
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Кнопка «Ещё» в репортах</div>
+                <div class="toggle-card-desc">Карточки участников и история чата в модальном окне</div>
+              </div>
+              <label class="switch" title="Кнопка «Ещё»">
+                <input type="checkbox" id="featMore" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Блок альт-аккаунтов</div>
+                <div class="toggle-card-desc">Показывать найденные альты под каждым репортом</div>
+              </div>
+              <label class="switch" title="Блок альт-аккаунтов">
+                <input type="checkbox" id="featAlts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Сводка над репортами</div>
+                <div class="toggle-card-desc">Счётчики правил, Report spam и «Альты в бане» с фильтром</div>
+              </div>
+              <label class="switch" title="Сводка">
+                <input type="checkbox" id="featSummary" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Плашки правил 2.x</div>
+                <div class="toggle-card-desc">«Нарушено правило …» в строках репортов</div>
+              </div>
+              <label class="switch" title="Плашки правил">
+                <input type="checkbox" id="featRules" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Метка Report spam</div>
+                <div class="toggle-card-desc">Предупреждение о спаме жалобами от одного игрока</div>
+              </div>
+              <label class="switch" title="Report spam">
+                <input type="checkbox" id="featSpam" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Бейджи должностей</div>
+                <div class="toggle-card-desc">Админ / Админ+ / Модератор / Спонсор / Медиа</div>
+              </div>
+              <label class="switch" title="Должности">
+                <input type="checkbox" id="featRoles" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Улучшения «Античита»</div>
+                <div class="toggle-card-desc">Онлайн-статус, фильтры и подсветка на /admin/anticheat</div>
+              </div>
+              <label class="switch" title="Улучшения Античита">
+                <input type="checkbox" id="featAnticheat" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <div>
+                <div class="toggle-card-title">Убирать «Выдано предупреждение»</div>
+                <div class="toggle-card-desc">Скрывать этот вариант при закрытии репорта</div>
+              </div>
+              <label class="switch" title="Скрывать «Выдано предупреждение»">
+                <input type="checkbox" id="featHideWarning" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
             <span class="section-title">Свой CSS</span>
             <span class="section-note">для fearproject.ru</span>
           </div>
@@ -883,22 +975,23 @@
             <span class="section-title">Быстрый переход</span>
             <span class="section-note">админ-разделы</span>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-flex" type="button" data-open-url="https://fearproject.ru/admin/reports">Репорты</button>
-            <button class="btn btn-flex" type="button" data-open-url="https://fearproject.ru/admin/tickets">Тикеты</button>
-            <button class="btn btn-flex" type="button" data-open-url="https://fearproject.ru/admin/punishments">Наказания</button>
+          <div class="quick-grid">
+            <button class="btn" type="button" data-open-url="https://fearproject.ru/admin/reports">Репорты</button>
+            <button class="btn" type="button" data-open-url="https://fearproject.ru/admin/anticheat">Античит</button>
+            <button class="btn" type="button" data-open-url="https://fearproject.ru/admin/tickets">Тикеты</button>
+            <button class="btn" type="button" data-open-url="https://fearproject.ru/admin/punishments">Наказания</button>
           </div>
         </div>
 
         <div class="section" style="margin-bottom:0">
           <div class="info-card">
-            <b>Fear Studio 2.5.2</b> — оформление и инструменты модератора на fearproject.ru.
+            <b>Fear Studio 2.6.1</b> — оформление и инструменты модератора на fearproject.ru.
             <div class="info-tags">
               <span class="info-tag">38 тем</span>
-              <span class="info-tag">Анимации</span>
+              <span class="info-tag">Переключатели функций</span>
+              <span class="info-tag">Онлайн-статус</span>
+              <span class="info-tag">Античит</span>
               <span class="info-tag">Правила 2.1–2.16</span>
-              <span class="info-tag">Сводка</span>
-              <span class="info-tag">Кэш 10 мин</span>
             </div>
           </div>
         </div>
