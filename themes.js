@@ -247,6 +247,70 @@
       mood: "light",
       animated: "breeze",
       colors: { bg: "#F7F4FF", surface: "#FFFFFF", surface2: "#EDE7FF", accent: "#8B6CFF", text: "#1E1635", text2: "#6B6288" }
+    },
+
+    // --- ещё 10 тем ---
+    obsidian: {
+      name: "Обсидиан",
+      hint: "Чёрный камень и фиолетовый неон",
+      mood: "dark",
+      colors: { bg: "#08070C", surface: "#121018", surface2: "#1E1A2B", accent: "#A78BFA", text: "#F4F1FF", text2: "#9B93B5" }
+    },
+    abyss: {
+      name: "Бездна",
+      hint: "Глубокая синева и маяки",
+      mood: "dark",
+      colors: { bg: "#050C14", surface: "#0B1724", surface2: "#12263A", accent: "#2DD4BF", text: "#E9F7FF", text2: "#7F9DB5" }
+    },
+    rosegold: {
+      name: "Розовое золото",
+      hint: "Тёмный металл и нежный розовый",
+      mood: "dark",
+      colors: { bg: "#140D11", surface: "#21151B", surface2: "#33202A", accent: "#F4A7B9", text: "#FFF1F5", text2: "#B994A0" }
+    },
+    retro: {
+      name: "Ретро-закат",
+      hint: "Тёплый оранжевый и бирюза",
+      mood: "dark",
+      colors: { bg: "#100C14", surface: "#1B1421", surface2: "#2A1F33", accent: "#FF9F43", text: "#FFF4E8", text2: "#B49CAC" }
+    },
+    ultraviolet: {
+      name: "Ультрафиолет",
+      hint: "Тёмный пурпур и электрик",
+      mood: "dark",
+      colors: { bg: "#0B0714", surface: "#160F26", surface2: "#24183B", accent: "#C084FC", text: "#F5F0FF", text2: "#A493C2" }
+    },
+    sky: {
+      name: "Небо",
+      hint: "Светлый голубой и облака",
+      mood: "light",
+      colors: { bg: "#F0F7FF", surface: "#FFFFFF", surface2: "#DFEEFF", accent: "#2F80ED", text: "#10233B", text2: "#5F7791" }
+    },
+    sage: {
+      name: "Шалфей",
+      hint: "Спокойный светло-зелёный",
+      mood: "light",
+      colors: { bg: "#F3F8F2", surface: "#FFFFFF", surface2: "#E1EFE0", accent: "#4F9D69", text: "#142418", text2: "#647C6B" }
+    },
+    lemon: {
+      name: "Лимонный",
+      hint: "Светлый крем и цитрус",
+      mood: "light",
+      colors: { bg: "#FFFDF0", surface: "#FFFFFF", surface2: "#FFF3C4", accent: "#D99A00", text: "#2B2408", text2: "#857A55" }
+    },
+    neonsunset: {
+      name: "Неоновый закат",
+      hint: "Живой розово-оранжевый неон",
+      mood: "dark",
+      animated: "neon",
+      colors: { bg: "#170A12", surface: "#251020", surface2: "#3B1731", accent: "#FF7A59", text: "#FFF0F5", text2: "#C69BAD" }
+    },
+    sunny: {
+      name: "Летний бриз",
+      hint: "Тёплые светлые волны",
+      mood: "light",
+      animated: "breeze",
+      colors: { bg: "#FFF9F0", surface: "#FFFFFF", surface2: "#FFE9D2", accent: "#FF8A4C", text: "#3B2416", text2: "#8E7562" }
     }
   };
 

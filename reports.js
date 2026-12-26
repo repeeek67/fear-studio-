@@ -31,10 +31,8 @@
   const PRESENCE_TTL = 30 * 1000;
   const SERVERS_MAP_TTL = 5 * 60 * 1000;
   const FEATURE_DEFAULTS = {
-    moreButton: true,
     altBoxes: true,
     summary: true,
-    rulePills: true,
     spamPills: true,
     roleBadges: true,
     anticheat: true
@@ -1534,6 +1532,31 @@
         border: 1px solid color-mix(in srgb, #e0a800 72%, var(--fp-text, #ffffff)) !important;
         box-shadow: 0 0 10px rgba(255, 210, 63, 0.34) !important;
       }
+      .fs-alt-flag--vpn {
+        color: color-mix(in srgb, #d8b4fe 70%, var(--fp-text, #ffffff)) !important;
+        background: rgba(192, 132, 252, 0.18) !important;
+        border-color: rgba(192, 132, 252, 0.7) !important;
+        box-shadow: 0 0 12px rgba(192, 132, 252, 0.4) !important;
+      }
+      .fs-alt-vpn-note {
+        display: block !important;
+        flex: 1 0 100% !important;
+        box-sizing: border-box !important;
+        padding: 5px 8px !important;
+        border-radius: 8px !important;
+        border: 1px dashed rgba(192, 132, 252, 0.45) !important;
+        background: rgba(192, 132, 252, 0.1) !important;
+        color: color-mix(in srgb, #d8b4fe 62%, var(--fp-text, #ffffff)) !important;
+        font-size: 10.5px !important;
+        font-weight: 650 !important;
+        line-height: 1.3 !important;
+        white-space: normal !important;
+      }
+      .fs-alt-box--vpn .fs-alt-count {
+        color: color-mix(in srgb, #d8b4fe 72%, var(--fp-text, #ffffff)) !important;
+        border-color: rgba(192, 132, 252, 0.65) !important;
+        background: rgba(192, 132, 252, 0.16) !important;
+      }
       .fs-alt-list {
         display: inline-flex !important;
         flex-wrap: wrap !important;
@@ -2246,6 +2269,7 @@
       .fs-sum-chip--214 { border-color: rgba(255, 62, 165, .62) !important; color: color-mix(in srgb, #ff3ea5 44%, var(--fp-text, #fff)) !important; }
       .fs-sum-chip--216 { border-color: rgba(56, 189, 248, .55) !important; color: color-mix(in srgb, #38bdf8 48%, var(--fp-text, #fff)) !important; }
       .fs-sum-chip--altban { border-color: rgba(255, 92, 92, .62) !important; color: color-mix(in srgb, #ff5c5c 44%, var(--fp-text, #fff)) !important; }
+      .fs-sum-chip--altmany { border-color: rgba(192, 132, 252, .62) !important; color: color-mix(in srgb, #d8b4fe 58%, var(--fp-text, #fff)) !important; }
       .fs-sum-chip--spam { border-color: rgba(255, 138, 76, .68) !important; color: color-mix(in srgb, #ff8a4c 48%, var(--fp-text, #fff)) !important; }
       .fs-sum-progress {
         font-size: 10.5px !important; font-weight: 650 !important;
@@ -2368,16 +2392,10 @@
   function applyFeatureFlags() {
     const html = document.documentElement;
     if (!html) return;
-    html.classList.toggle("fs-feat-more-off", !isFeatureOn("moreButton"));
     html.classList.toggle("fs-feat-alts-off", !isFeatureOn("altBoxes"));
     html.classList.toggle("fs-feat-summary-off", !isFeatureOn("summary"));
-    html.classList.toggle("fs-feat-rules-off", !isFeatureOn("rulePills"));
     html.classList.toggle("fs-feat-spam-off", !isFeatureOn("spamPills"));
     html.classList.toggle("fs-feat-roles-off", !isFeatureOn("roleBadges"));
-    document.querySelectorAll(".data-table__row").forEach((row) => {
-      if (!isFeatureOn("rulePills")) row.classList.remove("fs-rule-broken");
-      else if (row.dataset && row.dataset.fsRules) row.classList.add("fs-rule-broken");
-    });
     const summary = document.getElementById("fs-reports-summary");
     if (summary) summary.style.removeProperty("display");
     schedule();
@@ -2915,7 +2933,7 @@
   function renderAltBox(box, result, error) {
     if (!box || !box.isConnected) return;
     const sid = box.dataset.fsSid;
-    box.classList.remove("fs-alt-box--loading", "fs-alt-box--danger", "fs-alt-box--many", "fs-alt-box--empty", "fs-alt-box--error");
+    box.classList.remove("fs-alt-box--loading", "fs-alt-box--danger", "fs-alt-box--many", "fs-alt-box--vpn", "fs-alt-box--empty", "fs-alt-box--error");
     box.removeAttribute("data-fs-state");
     if (error || !result) {
       box.classList.add("fs-alt-box--error");
@@ -2931,12 +2949,14 @@
     const banned = result.banned || [];
     const hasBan = banned.length > 0;
     const many = accounts.length >= 5;
+    const vpnSuspect = accounts.length >= 10;
     box.dataset.fsState = "ready";
     box.dataset.fsCount = String(accounts.length);
     box.dataset.fsBanned = String(banned.length);
     requestSummaryUpdate();
     if (hasBan) box.classList.add("fs-alt-box--danger");
     if (many) box.classList.add("fs-alt-box--many");
+    if (vpnSuspect) box.classList.add("fs-alt-box--vpn");
     if (!accounts.length) box.classList.add("fs-alt-box--empty");
 
     box.innerHTML = "";
@@ -2954,11 +2974,16 @@
       head.appendChild(flag);
     }
     if (many) {
-      const flag = h("span", "fs-alt-flag fs-alt-flag--many", "5+ аккаунтов");
-      flag.title = accounts.length + " возможных альт-аккаунтов — стоит проверить внимательнее";
+      const flag = h("span", "fs-alt-flag fs-alt-flag--many" + (vpnSuspect ? " fs-alt-flag--vpn" : ""), vpnSuspect ? "10+ аккаунтов" : "5+ аккаунтов");
+      flag.title = vpnSuspect
+        ? "10 и более возможных альт-аккаунтов — вероятно, VPN / общий IP или массовое создание аккаунтов. Проверьте внимательнее."
+        : accounts.length + " возможных альт-аккаунтов — стоит проверить внимательнее";
       head.appendChild(flag);
     }
     box.appendChild(head);
+    if (vpnSuspect) {
+      box.appendChild(h("div", "fs-alt-vpn-note", "10+ аккаунтов — вероятно, VPN, общий IP или массовое создание аккаунтов. Проверьте внимательнее."));
+    }
 
     if (!accounts.length) {
       box.appendChild(h("span", "fs-alt-muted", "не найдены"));
@@ -3142,16 +3167,10 @@
     if (altRow) {
       const box = altRow.querySelector(".fs-alt-box");
       if (box && box.dataset.fsSid === sid) {
-        // Уже на месте — при необходимости дозагружаем альтов/правила.
+        // Уже на месте — при необходимости дозагружаем альтов и проверку спама.
         if (box.dataset.fsState === "idle" || box.dataset.fsRuleState !== "done") {
           observeOrLoad(box);
         } else {
-          const rid = box.dataset.fsReportId;
-          const entry = rid ? ruleCache.get(String(rid)) : null;
-          if (entry) {
-            const info = collectRowInfo(row);
-            if (info) applyRuleUi(row, entry.analysis, info);
-          }
           const spamPair = Number(box.dataset.fsSpamPair) || 0;
           applySpamUi(row, { pair: spamPair, total: Number(box.dataset.fsSpamTotal) || 0, spam: spamPair > 0 });
         }
@@ -3229,6 +3248,8 @@
     }
   }
 
+  // Проверка истории чата и правила 2.x отключены (по решению стаффа).
+  // Оставляем только лёгкую проверку Report spam по списку репортов.
   function loadRuleCheck(box, priority) {
     if (!box || !box.isConnected) return;
     const state = box.dataset.fsRuleState || "idle";
@@ -3255,27 +3276,16 @@
           return;
         }
         const rep = reports[0];
-        const key = String(rep.id);
         const spam = computeSpamInfo(list, rep.sender_steamid, info.steamid);
         box.dataset.fsSpamPair = spam.spam ? String(spam.pair) : "";
         box.dataset.fsSpamTotal = String(spam.total);
-        const cached = ruleCache.get(key);
-        let analysis;
-        if (cached && Date.now() - cached.ts < RULE_CACHE_TTL) {
-          analysis = cached.analysis;
-        } else {
-          const detail = await fetchReportDetail(rep.id);
-          analysis = analyzeReportRules(detail);
-          ruleCache.set(key, { ts: Date.now(), analysis });
-          schedulePersistCaches();
-        }
-        box.dataset.fsReportId = key;
         box.dataset.fsRuleState = "done";
         const curRow = getRowForAltBox(box);
         if (curRow) {
-          applyRuleUi(curRow, analysis, info);
+          curRow.dataset.fsChecked = "1";
           applySpamUi(curRow, spam);
         }
+        requestSummaryUpdate();
       } catch (err) {
         box.dataset.fsRuleState = "error";
         setTimeout(() => {
@@ -3306,12 +3316,6 @@
       return;
     }
     row.dataset.fsRules = rules.join(",");
-    if (!isFeatureOn("rulePills")) {
-      if (pill) pill.remove();
-      row.classList.remove("fs-rule-broken");
-      requestSummaryUpdate();
-      return;
-    }
     row.classList.add("fs-rule-broken");
     const ordered = RULE_ORDER.filter((r) => rules.includes(r));
     const only21 = ordered.length === 1 && ordered[0] === "2.1";
@@ -3411,6 +3415,7 @@
       if (reportFilter) {
         if (reportFilter === "spam") matched = !!row.dataset.fsSpam;
         else if (reportFilter === "altban") matched = !!(box && Number(box.dataset.fsBanned) > 0);
+        else if (reportFilter === "altmany") matched = !!(box && Number(box.dataset.fsCount) >= 10);
         else matched = (row.dataset.fsRules || "").split(",").includes(reportFilter);
       }
       const dim = !!reportFilter && !matched;
@@ -3430,29 +3435,25 @@
     let spam = 0;
     let bannedAltRows = 0;
     let bannedAltsTotal = 0;
-    const counts = { "2.14": 0, "2.4": 0, "2.3": 0, "2.2": 0, "2.16": 0, "2.1": 0 };
+    let manyAltRows = 0;
     rows.forEach((row) => {
       const altRow = findRowAltRow(row).altRow;
       const box = altRow && altRow.querySelector(".fs-alt-box");
       const st = box && box.dataset.fsRuleState;
-      const ruleDone = row.dataset.fsChecked === "1" || st === "done" || st === "none";
+      const spamDone = row.dataset.fsChecked === "1" || st === "done" || st === "none";
       const altSt = box && box.dataset.fsState;
       const altDone = altSt === "ready" || altSt === "error";
-      if (ruleDone) {
-        const rules = (row.dataset.fsRules || "").split(",").filter(Boolean);
-        rules.forEach((r) => { if (Object.prototype.hasOwnProperty.call(counts, r)) counts[r] += 1; });
-        if (row.dataset.fsSpam) spam += 1;
-      }
+      if (spamDone && row.dataset.fsSpam) spam += 1;
       if (box && altSt !== "error") {
         const bn = Number(box.dataset.fsBanned) || 0;
         if (bn > 0) { bannedAltRows += 1; bannedAltsTotal += bn; }
+        if (altSt === "ready" && Number(box.dataset.fsCount) >= 10) manyAltRows += 1;
       }
-      if (ruleDone && altDone) checked += 1;
+      if (spamDone && altDone) checked += 1;
     });
     const sig = [
       rows.length, checked,
-      counts["2.14"], counts["2.4"], counts["2.3"], counts["2.2"], counts["2.16"], counts["2.1"],
-      spam, bannedAltRows, bannedAltsTotal, reportFilter
+      spam, bannedAltRows, bannedAltsTotal, manyAltRows, reportFilter
     ].join("|");
     let bar = document.getElementById("fs-reports-summary");
     if (!bar || !bar.isConnected || bar.parentElement !== table) {
@@ -3488,16 +3489,17 @@
       });
       return btn;
     };
-    RULE_ORDER.forEach((ruleId) => {
-      const n = counts[ruleId];
-      const cls = "fs-sum-chip--" + ruleId.replace(".", "") + (n === 0 ? " is-empty" : "");
-      bar.appendChild(makeChip(ruleId, "Правило " + ruleId + " · " + n, cls, "Показать только репорты с нарушением правила " + ruleId));
-    });
     bar.appendChild(makeChip(
       "altban",
       "Альты в бане · " + bannedAltRows,
       "fs-sum-chip--altban" + (bannedAltRows === 0 ? " is-empty" : ""),
       "Найдено " + bannedAltRows + " репортов, где у нарушителя есть забаненные альт-аккаунты (всего активных банов у альтов: " + bannedAltsTotal + "). Нажмите, чтобы показать только их."
+    ));
+    bar.appendChild(makeChip(
+      "altmany",
+      "Альты 10+ · " + manyAltRows,
+      "fs-sum-chip--altmany" + (manyAltRows === 0 ? " is-empty" : ""),
+      "Найдено " + manyAltRows + " репортов, где у нарушителя 10 и более возможных альт-аккаунтов — вероятно, VPN / общий IP или массовое создание аккаунтов. Нажмите, чтобы показать только их."
     ));
     if (spam > 0 || reportFilter === "spam") {
       bar.appendChild(makeChip("spam", "Report spam · " + spam, "fs-sum-chip--spam" + (spam === 0 ? " is-empty" : ""), "Показать только репорты с report spam"));
@@ -3513,7 +3515,7 @@
         updateReportsSummary();
       });
       bar.appendChild(reset);
-      const filterLabel = reportFilter === "spam" ? "Report spam" : (reportFilter === "altban" ? "Альты в бане" : "правило " + reportFilter);
+      const filterLabel = reportFilter === "spam" ? "Report spam" : (reportFilter === "altmany" ? "Альты 10+" : "Альты в бане");
       bar.appendChild(h("span", "fs-sum-filter-note", "Фильтр: " + filterLabel + " — остальные репорты приглушены"));
     }
     applyReportFilterVisual();
@@ -4258,33 +4260,8 @@
     const info = collectRowInfo(row);
     if (!info) return;
 
-    // 1) Кнопка «Ещё» рядом с «Принять»
-    let moreBtn = accept.parentElement ? accept.parentElement.querySelector(".fs-more-btn") : null;
-    if (!moreBtn && accept.nextElementSibling && accept.nextElementSibling.classList.contains("fs-more-btn")) {
-      moreBtn = accept.nextElementSibling;
-    }
-    if (!moreBtn) {
-      moreBtn = h("button", "fs-more-btn");
-      moreBtn.type = "button";
-      moreBtn.dataset.fsMore = "1";
-      moreBtn.title = "Чат, SteamID отправителя и нарушителя со ссылками на профили";
-      moreBtn.appendChild(svgIcon(ICON.eye, 14));
-      moreBtn.appendChild(document.createTextNode("Ещё"));
-      moreBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const currentRow = moreBtn.closest(".data-table__row") || row;
-        const fresh = collectRowInfo(currentRow);
-        if (!fresh) return;
-        openMoreModal(fresh);
-      });
-      // Вставка строго после «Принять», чтобы кнопка была рядом с ней
-      if (accept.parentElement) accept.insertAdjacentElement("afterend", moreBtn);
-    } else if (moreBtn.previousElementSibling !== accept) {
-      // Сайт перерисовал ячейку — возвращаем кнопку на место
-      if (accept.parentElement) accept.insertAdjacentElement("afterend", moreBtn);
-    }
-    moreBtn.dataset.fsSteamid = info.steamid;
+    // 1) Кнопка «Ещё» и чат-история удалены (нельзя мутить по истории чата)
+    row.querySelectorAll(".fs-more-btn").forEach((btn) => btn.remove());
 
     // 2) Бокс альт-аккаунтов под строкой репорта
     const unit = getRowUnit(row);
@@ -4310,13 +4287,8 @@
   }
 
   function cleanupOrphans() {
-    // Кнопки «Ещё», оставшиеся от уже принятых/перерисованных строк
-    document.querySelectorAll(".fs-more-btn").forEach((btn) => {
-      const prev = btn.previousElementSibling;
-      const ok = prev && normText(prev.textContent) === "Принять" &&
-        !prev.classList.contains("disabled") && prev.getAttribute("aria-disabled") !== "true";
-      if (!ok) btn.remove();
-    });
+    // Кнопка «Ещё» удалена — подчищаем все оставшиеся экземпляры
+    document.querySelectorAll(".fs-more-btn").forEach((btn) => btn.remove());
     document.querySelectorAll(".fs-alt-row").forEach((altRow) => {
       const prev = altRow.previousElementSibling;
       if (!prev) { altRow.remove(); return; }

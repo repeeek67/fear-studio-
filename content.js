@@ -53,10 +53,8 @@
     glass: false,
     animation: "none",
     features: {
-      moreButton: true,
       altBoxes: true,
       summary: true,
-      rulePills: true,
       spamPills: true,
       roleBadges: true,
       anticheat: true
@@ -64,7 +62,7 @@
     customCSS: ""
   };
   const THEME_ANIMATIONS = ["none", "aurora", "neon", "stars", "lava", "grid", "breeze"];
-  const FEATURE_KEYS = ["moreButton", "altBoxes", "summary", "rulePills", "spamPills", "roleBadges", "anticheat"];
+  const FEATURE_KEYS = ["altBoxes", "summary", "spamPills", "roleBadges", "anticheat"];
 
   const FONT_IMPORTS = {
     "Inter": "Inter:wght@400;500;600;700;800",

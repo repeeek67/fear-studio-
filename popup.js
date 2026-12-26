@@ -15,19 +15,15 @@
   const ANIMATED_NAMES = ["none", "aurora", "neon", "stars", "lava", "grid", "breeze"];
 
   const FEATURE_DEFAULTS = {
-    moreButton: true,
     altBoxes: true,
     summary: true,
-    rulePills: true,
     spamPills: true,
     roleBadges: true,
     anticheat: true
   };
   const FEATURE_INPUTS = {
-    moreButton: "featMore",
     altBoxes: "featAlts",
     summary: "featSummary",
-    rulePills: "featRules",
     spamPills: "featSpam",
     roleBadges: "featRoles",
     anticheat: "featAnticheat"
@@ -125,11 +121,28 @@
     customCSS: $("customCSS"),
     exportBtn: $("exportBtn"), importBtn: $("importBtn"), importFile: $("importFile"),
     status: $("status"), reset: $("reset"), openSite: $("openSite"),
-    featMore: $("featMore"), featAlts: $("featAlts"), featSummary: $("featSummary"),
-    featRules: $("featRules"), featSpam: $("featSpam"), featRoles: $("featRoles"),
-    featAnticheat: $("featAnticheat"),
-    dailyBans: $("dailyBans"), dailyMutes: $("dailyMutes"), dailyNote: $("dailyNote"), dailyRefresh: $("dailyRefresh")
+    featAlts: $("featAlts"), featSummary: $("featSummary"), featSpam: $("featSpam"),
+    featRoles: $("featRoles"), featAnticheat: $("featAnticheat"),
+    dailyBans: $("dailyBans"), dailyMutes: $("dailyMutes"), dailyNote: $("dailyNote"), dailyRefresh: $("dailyRefresh"),
+    masterNote: $("masterNote")
   };
+
+  // Просим background перерегистрировать content-скрипты после смены
+  // главного выключателя (когда выключено — они вообще не внедряются).
+  function syncContentScripts() {
+    return new Promise((resolve) => {
+      try {
+        if (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.sendMessage === "function") {
+          chrome.runtime.sendMessage({ type: "FEAR_SYNC_SCRIPTS" }, () => {
+            void chrome.runtime.lastError;
+            resolve();
+          });
+          return;
+        }
+      } catch (_) {}
+      resolve();
+    });
+  }
 
   const COLOR_INPUTS = {
     bg: { input: els.cBg, hex: $("hex-bg") },
@@ -375,12 +388,33 @@
     clearTimeout(saveTimer);
     const doSave = () => {
       syncStateFromUI();
-      storage.set("sync", { [KEY]: settings })
-        .then(() => { if (!silent) showStatus("Сохранено", true); })
-        .catch((err) => showStatus(err.message || "Не удалось сохранить", false));
+      return storage.set("sync", { [KEY]: settings })
+        .then(() => {
+          if (!silent) showStatus("Сохранено", true);
+          return true;
+        })
+        .catch((err) => {
+          showStatus(err.message || "Не удалось сохранить", false);
+          return false;
+        });
     };
-    if (delay) saveTimer = setTimeout(doSave, delay);
-    else doSave();
+    if (delay) {
+      saveTimer = setTimeout(doSave, delay);
+      return Promise.resolve(false);
+    }
+    return doSave();
+  }
+
+  function renderMasterState() {
+    const on = els.enabled.checked;
+    els.powerState.textContent = on ? "Включено" : "Выключено";
+    els.powerState.classList.toggle("on", on);
+    if (els.masterNote) {
+      els.masterNote.hidden = on;
+      els.masterNote.textContent = on
+        ? ""
+        : "Fear Studio выключен, открытые вкладки fearproject.ru перезагружаются без скриптов расширения. Включить обратно можно переключателем вверху справа.";
+    }
   }
 
   function setSliderFill(input) {
@@ -560,9 +594,8 @@
 
   function render() {
     els.enabled.checked = settings.enabled;
-    els.powerState.textContent = settings.enabled ? "вкл" : "выкл";
-    els.powerState.classList.toggle("on", settings.enabled);
-    els.app.style.opacity = settings.enabled ? "1" : "0.86";
+    renderMasterState();
+    els.app.style.opacity = "1";
 
     Object.keys(COLOR_INPUTS).forEach((key) => {
       const value = settings.colors[key];
@@ -701,6 +734,7 @@
         const finalize = () => {
           settings = imported;
           storage.set("sync", { [KEY]: settings })
+            .then(syncContentScripts)
             .then(() => {
               rebuildPresetOptions();
               render();
@@ -782,10 +816,14 @@
 
   // ---------- Events ----------
   els.enabled.addEventListener("change", () => {
-    els.powerState.textContent = els.enabled.checked ? "вкл" : "выкл";
-    els.powerState.classList.toggle("on", els.enabled.checked);
-    els.app.style.opacity = els.enabled.checked ? "1" : "0.86";
-    save();
+    renderMasterState();
+    const on = els.enabled.checked;
+    save(true).then((ok) => {
+      if (!ok) return;
+      syncContentScripts().then(() => {
+        showStatus(on ? "Включено — вкладки сайта перезагружены" : "Выключено — вкладки сайта перезагружены", true);
+      });
+    });
   });
 
   els.randomTheme.addEventListener("click", () => {
@@ -839,10 +877,8 @@
     const input = els[FEATURE_INPUTS[key]];
     if (!input) return;
     input.addEventListener("change", () => {
-      const label = key === "moreButton" ? "Кнопка «Ещё»"
-        : key === "altBoxes" ? "Блок альт-аккаунтов"
+      const label = key === "altBoxes" ? "Блок альт-аккаунтов"
         : key === "summary" ? "Сводка"
-        : key === "rulePills" ? "Плашки правил"
         : key === "spamPills" ? "Метка Report spam"
         : key === "roleBadges" ? "Бейджи должностей"
         : "Улучшения «Античита»";
@@ -896,10 +932,11 @@
   });
 
   els.reset.addEventListener("click", () => {
-    storage.remove("sync", KEY).then(() => {
+    const wasOff = !settings.enabled;
+    storage.remove("sync", KEY).then(syncContentScripts).then(() => {
       settings = cloneDefaultSettings();
       render();
-      showStatus("Настройки сброшены", true);
+      showStatus(wasOff ? "Сброшено — вкладки сайта перезагружены" : "Настройки сброшены", true);
     }).catch(() => showStatus("Не удалось сбросить", false));
   });
 

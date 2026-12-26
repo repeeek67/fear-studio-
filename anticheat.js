@@ -14,6 +14,7 @@
   const SITE = "https://fearproject.ru";
   const STYLE_ID = "fs-anticheat-style";
   const TOOLBAR_ID = "fs-anticheat-toolbar";
+  const ONLINE_BAR_ID = "fs-anticheat-online";
   const PRESENCE_TTL = 30 * 1000;
   const SERVERS_TTL = 5 * 60 * 1000;
   const PRESENCE_GAP = 180;
@@ -106,6 +107,114 @@
         font-size: 10.5px !important; font-weight: 800 !important;
         letter-spacing: 0.08em !important; text-transform: uppercase !important;
         color: var(--fp-muted, #9aa1b8) !important;
+      }
+      .fs-ac-online-bar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 10px 12px !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(74, 222, 128, 0.34) !important;
+        background: linear-gradient(135deg, rgba(74, 222, 128, 0.09), color-mix(in srgb, var(--fp-surface, #1b1a25) 84%, transparent)) !important;
+        color: var(--fp-text, #f2f4fb) !important;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16), 0 0 18px rgba(74, 222, 128, 0.05) !important;
+        font-family: inherit !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+      }
+      .fs-ac-online-title {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        font-size: 10.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.08em !important;
+        text-transform: uppercase !important;
+        color: #6ee7a8 !important;
+        white-space: nowrap !important;
+      }
+      .fs-ac-online-live-dot {
+        width: 8px !important; height: 8px !important; flex: 0 0 8px !important;
+        border-radius: 50% !important;
+        background: #4ade80 !important;
+        box-shadow: 0 0 9px rgba(74, 222, 128, 0.9) !important;
+        animation: fsAcPulse 1.8s ease-in-out infinite !important;
+      }
+      .fs-ac-online-count {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 22px !important;
+        height: 22px !important;
+        padding: 0 7px !important;
+        border-radius: 999px !important;
+        background: rgba(74, 222, 128, 0.16) !important;
+        border: 1px solid rgba(74, 222, 128, 0.4) !important;
+        color: #6ee7a8 !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        box-sizing: border-box !important;
+      }
+      .fs-ac-online-pending {
+        font-size: 10.5px !important;
+        color: var(--fp-muted, #9aa1b8) !important;
+        white-space: nowrap !important;
+      }
+      .fs-ac-online-list {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex: 1 1 240px !important;
+        min-width: 0 !important;
+      }
+      .fs-ac-online-chip {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        height: 28px !important;
+        padding: 0 9px 0 5px !important;
+        border-radius: 999px !important;
+        border: 1px solid rgba(74, 222, 128, 0.32) !important;
+        background: rgba(74, 222, 128, 0.09) !important;
+        color: var(--fp-text, #fff) !important;
+        font-family: inherit !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        transition: background .15s ease, border-color .15s ease, transform .12s ease !important;
+      }
+      .fs-ac-online-chip:hover {
+        transform: translateY(-1px) !important;
+        background: rgba(74, 222, 128, 0.18) !important;
+        border-color: rgba(74, 222, 128, 0.6) !important;
+      }
+      .fs-ac-online-chip img {
+        width: 20px !important; height: 20px !important;
+        border-radius: 50% !important;
+        object-fit: cover !important;
+        border: 1px solid rgba(74, 222, 128, 0.45) !important;
+        flex: 0 0 20px !important;
+        display: block !important;
+      }
+      .fs-ac-online-chip-name { overflow: hidden !important; text-overflow: ellipsis !important; max-width: 180px !important; }
+      .fs-ac-online-empty {
+        font-size: 11.5px !important;
+        color: var(--fp-muted, #9aa1b8) !important;
+      }
+      .fs-ac-row--flash { animation: fsAcRowFlash 1.4s ease-out !important; }
+      @keyframes fsAcRowFlash {
+        0% { box-shadow: inset 0 0 0 2px rgba(74, 222, 128, 0.95), 0 0 26px rgba(74, 222, 128, 0.35) !important; }
+        100% { box-shadow: inset 0 0 0 2px rgba(74, 222, 128, 0), 0 0 26px rgba(74, 222, 128, 0) !important; }
       }
       .fs-ac-stats {
         font-size: 11.5px !important; font-weight: 650 !important;
@@ -260,21 +369,22 @@
     }
   }
   function pumpPresenceQueue() {
-    if (presenceActive >= 1 || !presenceQueue.length) return;
-    const job = presenceQueue.shift();
-    presenceActive += 1;
-    rawPresence(job.sid)
-      .then((res) => {
-        presenceCache.set(job.sid, res);
-        job.resolve(res);
-      })
-      .catch(() => job.resolve({ ts: Date.now(), online: false, unknown: true, serverId: null, serverName: "" }))
-      .finally(() => {
-        setTimeout(() => {
-          presenceActive -= 1;
-          pumpPresenceQueue();
-        }, PRESENCE_GAP);
-      });
+    while (presenceActive < 2 && presenceQueue.length) {
+      const job = presenceQueue.shift();
+      presenceActive += 1;
+      rawPresence(job.sid)
+        .then((res) => {
+          presenceCache.set(job.sid, res);
+          job.resolve(res);
+        })
+        .catch(() => job.resolve({ ts: Date.now(), online: false, unknown: true, serverId: null, serverName: "" }))
+        .finally(() => {
+          setTimeout(() => {
+            presenceActive -= 1;
+            pumpPresenceQueue();
+          }, PRESENCE_GAP);
+        });
+    }
   }
   function requestPresence(sid) {
     if (!sid) return Promise.resolve(null);
@@ -400,13 +510,33 @@
     });
     applyFilters();
     refreshToolbar();
+    updateOnlineBar();
   }
 
-  // Онлайн-статус и количество проверок ПК грузим только для видимых строк:
-  // на странице может быть 200 записей, но запросы нужны лишь для ~10–15 видимых.
+  // Онлайн-статус: для верхней панели «Онлайн сейчас» проверяем всех
+  // незабаненных игроков текущей страницы (обычно 10–30 человек).
+  function loadRowPresence(row) {
+    if (!row || !row.isConnected) return;
+    if (row.dataset.fsAcPresenceRequested === "1") return;
+    const sid = row.dataset.fsAcSid;
+    if (!sid) return;
+    row.dataset.fsAcPresenceRequested = "1";
+    if (row.dataset.fsAcOnline !== "1" && row.dataset.fsAcOnline !== "0" && row.dataset.fsAcOnline !== "unknown") {
+      row.dataset.fsAcOnline = "pending";
+    }
+    requestPresence(sid).then((res) => updatePresenceElements(sid, res));
+  }
+  function loadRowChecks(row) {
+    if (!row || !row.isConnected) return;
+    if (row.dataset.fsAcChecksRequested === "1") return;
+    const sid = row.dataset.fsAcSid;
+    if (!sid) return;
+    row.dataset.fsAcChecksRequested = "1";
+    requestChecks(sid).then((res) => updateChecksElements(sid, res));
+  }
+  // Количество проверок ПК грузим только для видимых строк.
   function loadRowData(row) {
     if (!row || !row.isConnected) return;
-    if (row.dataset.fsAcDataRequested === "1") return;
     const sid = row.dataset.fsAcSid;
     if (!sid) return;
     row.dataset.fsAcDataRequested = "1";
@@ -414,9 +544,8 @@
       try { rowIo.unobserve(row); } catch (_) {}
       row.dataset.fsAcObserved = "";
     }
-    row.dataset.fsAcOnline = "pending";
-    requestPresence(sid).then((res) => updatePresenceElements(sid, res));
-    requestChecks(sid).then((res) => updateChecksElements(sid, res));
+    loadRowPresence(row);
+    loadRowChecks(row);
   }
   function ensureRowObserver() {
     if (rowIo || typeof IntersectionObserver !== "function") return;
@@ -647,6 +776,80 @@
     table.insertBefore(bar, table.firstElementChild);
     return bar;
   }
+  function ensureOnlineBar(table) {
+    let bar = document.getElementById(ONLINE_BAR_ID);
+    if (bar && bar.isConnected && bar.parentElement === table) return bar;
+    if (bar) bar.remove();
+    bar = h("div", "fs-ac-online-bar");
+    bar.id = ONLINE_BAR_ID;
+    bar.dataset.fsAc = "online-bar";
+    const toolbar = document.getElementById(TOOLBAR_ID);
+    if (toolbar && toolbar.parentElement === table) table.insertBefore(bar, toolbar);
+    else table.insertBefore(bar, table.firstElementChild);
+    return bar;
+  }
+  function prefetchOnlinePresence(table) {
+    getRows(table).forEach((row) => {
+      if (row.dataset.fsAcBanned === "1") return;
+      loadRowPresence(row);
+    });
+  }
+  function updateOnlineBar() {
+    const table = document.querySelector(".data-table--anticheat");
+    const bar = document.getElementById(ONLINE_BAR_ID);
+    if (!table || !bar) return;
+    const rows = getRows(table).filter((row) => row.dataset.fsAcBanned !== "1");
+    const onlineRows = rows.filter((row) => row.dataset.fsAcOnline === "1");
+    const pending = rows.filter((row) => row.dataset.fsAcOnline === "pending" || !row.dataset.fsAcOnline).length;
+    const sig = onlineRows.map((row) => row.dataset.fsAcSid).join(",") + "|" + pending + "|" + rows.length;
+    if (bar.dataset.fsAcOnlineSig === sig) return;
+    bar.dataset.fsAcOnlineSig = sig;
+    bar.innerHTML = "";
+    const title = h("span", "fs-ac-online-title");
+    title.appendChild(h("span", "fs-ac-online-live-dot"));
+    title.appendChild(document.createTextNode("Онлайн сейчас"));
+    bar.appendChild(title);
+    bar.appendChild(h("span", "fs-ac-online-count", String(onlineRows.length)));
+    if (pending > 0) bar.appendChild(h("span", "fs-ac-online-pending", "проверяем ещё " + pending + "…"));
+    const list = h("div", "fs-ac-online-list");
+    if (!onlineRows.length) {
+      list.appendChild(h("span", "fs-ac-online-empty", pending > 0 ? "Ищем игроков в игре…" : "Из текущей страницы сейчас никого нет в игре"));
+    } else {
+      onlineRows.forEach((row) => {
+        const sid = row.dataset.fsAcSid || "";
+        const link = row.querySelector(".profile-cell-link");
+        const name = norm(link && link.querySelector("p") ? link.querySelector("p").textContent : "") || ("ID " + sid);
+        const avatarImg = link ? link.querySelector("img") : null;
+        const chip = h("button", "fs-ac-online-chip");
+        chip.type = "button";
+        chip.dataset.fsAc = "online-chip";
+        chip.dataset.fsAcSid = sid;
+        if (avatarImg && avatarImg.getAttribute("src")) {
+          const img = document.createElement("img");
+          img.src = avatarImg.getAttribute("src");
+          img.alt = "";
+          img.loading = "lazy";
+          chip.appendChild(img);
+        }
+        chip.appendChild(h("span", "fs-ac-online-chip-name", name));
+        const pres = presenceCache.get(sid);
+        chip.title = "Показать в таблице" + (pres && pres.serverName ? " · " + pres.serverName : "");
+        chip.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (row.classList.contains("fs-ac-row--filtered")) row.classList.remove("fs-ac-row--filtered");
+          try { row.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) { try { row.scrollIntoView(); } catch (_) {} }
+          row.classList.remove("fs-ac-row--flash");
+          void row.offsetWidth;
+          row.classList.add("fs-ac-row--flash");
+          setTimeout(() => { try { row.classList.remove("fs-ac-row--flash"); } catch (_) {} }, 1500);
+        });
+        list.appendChild(chip);
+      });
+    }
+    bar.appendChild(list);
+  }
+
   function isSiteBansTabActive() {
     const picked = document.querySelectorAll(".picker-choose.picked");
     for (let i = 0; i < picked.length; i++) {
@@ -668,13 +871,12 @@
       if (filterSuspect && row.dataset.fsAcActionable !== "1") show = false;
       row.classList.toggle("fs-ac-row--filtered", !show);
     });
-    // Если включён фильтр «Только онлайн», нужно проверить статус всех
-    // подходящих под остальные фильтры строк, а не только видимых.
+    // Если включён фильтр «Только онлайн», проверяем статус всех подходящих строк.
     if (filterOnline) {
       rows.forEach((row) => {
         if (row.dataset.fsAcBanned === "1") return;
         if (filterSuspect && row.dataset.fsAcActionable !== "1") return;
-        if (row.dataset.fsAcDataRequested !== "1") loadRowData(row);
+        if (row.dataset.fsAcPresenceRequested !== "1") loadRowPresence(row);
       });
     }
   }
@@ -730,8 +932,10 @@
       wrap.remove();
     });
     document.querySelectorAll('[data-fs-ac="hits"]').forEach((el) => el.remove());
+    const onlineBar = document.getElementById(ONLINE_BAR_ID);
+    if (onlineBar) onlineBar.remove();
     document.querySelectorAll(".fs-ac-row").forEach((row) => {
-      row.classList.remove("fs-ac-row", "fs-ac-row--actionable", "fs-ac-row--banned", "fs-ac-row--many-hits", "fs-ac-row--online", "fs-ac-row--filtered");
+      row.classList.remove("fs-ac-row", "fs-ac-row--actionable", "fs-ac-row--banned", "fs-ac-row--many-hits", "fs-ac-row--online", "fs-ac-row--filtered", "fs-ac-row--flash");
       delete row.dataset.fsAcSid;
       delete row.dataset.fsAcEnhanced;
       delete row.dataset.fsAcKind;
@@ -741,6 +945,8 @@
       delete row.dataset.fsAcOnline;
       delete row.dataset.fsAcObserved;
       delete row.dataset.fsAcDataRequested;
+      delete row.dataset.fsAcPresenceRequested;
+      delete row.dataset.fsAcChecksRequested;
     });
   }
 
@@ -759,8 +965,11 @@
       try { enhanceRow(row); } catch (err) { console.warn("[Fear Studio] anticheat row:", err); }
     });
     ensureToolbar(table);
+    ensureOnlineBar(table);
+    prefetchOnlinePresence(table);
     applyFilters();
     refreshToolbar();
+    updateOnlineBar();
   }
   function schedule() {
     if (scheduled) return;
